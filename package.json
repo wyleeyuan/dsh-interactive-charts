@@ -15,6 +15,10 @@
       "types": "./dist/client/index.d.ts",
       "default": "./dist/client/client.js"
     },
+    "./schema": {
+      "types": "./dist/schema/index.d.ts",
+      "default": "./dist/schema/index.js"
+    },
     "./package.json": "./package.json"
   },
   "dsh": {

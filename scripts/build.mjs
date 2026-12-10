@@ -11,6 +11,7 @@ const distDir = resolve(rootDir, 'dist');
 await rm(distDir, { recursive: true, force: true });
 await mkdir(resolve(distDir, 'host'), { recursive: true });
 await mkdir(resolve(distDir, 'client'), { recursive: true });
+await mkdir(resolve(distDir, 'schema'), { recursive: true });
 
 // 1. Build Node host entry (ESM)
 await esbuild.build({
@@ -22,6 +23,18 @@ await esbuild.build({
   target: 'node22',
   sourcemap: true,
 });
+
+// 2. Build pure protocol layer (ESM, platform-neutral: consumed by host, client and tests)
+await esbuild.build({
+  entryPoints: [resolve(rootDir, 'src/schema/index.ts')],
+  outfile: resolve(distDir, 'schema/index.js'),
+  bundle: true,
+  format: 'esm',
+  platform: 'neutral',
+  target: 'es2022',
+  sourcemap: true,
+});
+
 
 // 2. Build browser client entry (CJS wrapped in dsh's window.__ModuleLoader__.load)
 const clientResult = await esbuild.build({
@@ -51,4 +64,6 @@ const wrappedClientCode = [
 ].join('\n');
 
 await writeFile(resolve(distDir, 'client/client.js'), wrappedClientCode, 'utf8');
-console.log(`[build] Built host (dist/host/index.js) and client (dist/client/client.js) for ${pkg.name}@${pkg.version}`);
+console.log(
+  `[build] Built host (dist/host/index.js), schema (dist/schema/index.js) and client (dist/client/client.js) for ${pkg.name}@${pkg.version}`
+);

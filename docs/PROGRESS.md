@@ -16,13 +16,13 @@
 | 成员（Git 邮箱） | 当前已完成 | 正在进行 | 下一步计划 | 阻塞项 |
 | --- | --- | --- | --- | --- |
 | `wyleeyuan@gmail.com` | Step 1 已完成并推送至 `main` | 衔接后续前端工作 | Step 4：封装前端 ECharts 渲染组件（待 Step 2/3 契约稳定后并行） | 无 |
-| `whiplash2026@gmail.com` | 已登记为成员 B | 接受 GitHub 协作者邀请并克隆仓库 | Step 2：定稿 `ChartSpec` 极简协议、白名单校验器与清洗单测 | 待完成协作者邀请与克隆 |
+| `whiplash2026@gmail.com` | Step 2 已完成 | Step 3：实现 `ChartSpec → ECharts Option` 编译器 | 复用 Step 2 的 `CHART_TYPES`/`CHART_SPEC_LIMITS` 常量与 `ChartSpec` 定稿字段，编写快照单测 | 无 |
 
 ## 三、5 阶段 10 步开发路线图
 
 ### 阶段 1：排雷与脚手架
 - [x] **Step 1**（`wyleeyuan@gmail.com`）：配置双端打包（React 外部化共享）与 `cordis.patch.yml`，在 `dsh --profile web` 跑通 `conversation.chat.markdown.fence` 最小卡片挂载 PoC
-- [ ] **Step 2**（`whiplash2026@gmail.com`）：定稿 `ChartSpec` 极简 JSON 协议、严格白名单校验器与非法字段清洗规则，补全边界单测
+- [x] **Step 2**（`whiplash2026@gmail.com`）：定稿 `ChartSpec` 极简 JSON 协议、严格白名单校验器与非法字段清洗规则，补全边界单测
 
 ### 阶段 2：核心双线并行
 - [ ] **Step 3**（`whiplash2026@gmail.com`）：实现 `ChartSpec → ECharts Option` 编译器（固化类 GPT 配色、圆角、网格、Tooltip 与深浅色主题）及快照单测
