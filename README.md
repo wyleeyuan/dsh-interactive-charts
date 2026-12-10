@@ -17,7 +17,9 @@ dsh-interactive-charts/
 │   ├── client/   # Web/Desktop 前端 Fence 槽位插件与交互式图表卡片
 │   └── host/     # Node 侧提示词引导与宿主入口
 ├── tests/        # 单元测试与集成测试
-├── docs/         # 架构设计、安装复现说明与 AI 审查记录
+├── docs/
+│   ├── PROGRESS.md  # 进度总览（成员分工、当前快照、10 步路线图）
+│   └── DEV_LOG.md   # 开发与交接记录（每步实现思路、验证结果与交接提醒）
 ├── cordis.patch.yml
 ├── package.json
 └── tsconfig.json
