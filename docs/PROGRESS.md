@@ -15,13 +15,13 @@
 
 | 成员（Git 邮箱） | 当前已完成 | 正在进行 | 下一步计划 | 阻塞项 |
 | --- | --- | --- | --- | --- |
-| `wyleeyuan@gmail.com` | 仓库骨架与协作文档初始化；已建 GitHub 公开仓并推送 `c0575aa` | 准备启动 Step 1 | Step 1：配置双端打包并跑通 `conversation.chat.markdown.fence` 最小挂载 PoC | 无 |
+| `wyleeyuan@gmail.com` | Step 1 已完成并推送至 `main` | 衔接后续前端工作 | Step 4：封装前端 ECharts 渲染组件（待 Step 2/3 契约稳定后并行） | 无 |
 | `whiplash2026@gmail.com` | 已登记为成员 B | 接受 GitHub 协作者邀请并克隆仓库 | Step 2：定稿 `ChartSpec` 极简协议、白名单校验器与清洗单测 | 待完成协作者邀请与克隆 |
 
 ## 三、5 阶段 10 步开发路线图
 
 ### 阶段 1：排雷与脚手架
-- [ ] **Step 1**（`wyleeyuan@gmail.com`）：配置双端打包（React 外部化共享）与 `cordis.patch.yml`，在 `dsh --profile web` 跑通 `conversation.chat.markdown.fence` 最小卡片挂载 PoC
+- [x] **Step 1**（`wyleeyuan@gmail.com`）：配置双端打包（React 外部化共享）与 `cordis.patch.yml`，在 `dsh --profile web` 跑通 `conversation.chat.markdown.fence` 最小卡片挂载 PoC
 - [ ] **Step 2**（`whiplash2026@gmail.com`）：定稿 `ChartSpec` 极简 JSON 协议、严格白名单校验器与非法字段清洗规则，补全边界单测
 
 ### 阶段 2：核心双线并行
