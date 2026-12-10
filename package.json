@@ -1,0 +1,35 @@
+{
+  "name": "dsh-interactive-charts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "GPT-style interactive chart rendering plugin for DeepSeek Harness (dsh) Web & Desktop.",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/host/index.d.ts",
+      "import": "./dist/host/index.js"
+    },
+    "./client": {
+      "types": "./dist/client/index.d.ts",
+      "import": "./dist/client/index.js"
+    }
+  },
+  "dsh": {
+    "client": {
+      "platform": "web",
+      "entry": "./client"
+    }
+  },
+  "files": [
+    "dist",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
