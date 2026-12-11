@@ -15,8 +15,8 @@
 
 | 成员（Git 邮箱） | 当前已完成 | 正在进行 | 下一步计划 | 阻塞项 |
 | --- | --- | --- | --- | --- |
-| `wyleeyuan@gmail.com` | Step 1、Step 3（`ChartSpec → ECharts Option` 编译器与主题 Token）已完成并推送至 `main` | 等待 Step 4 合入 | Step 5：实现图表卡片顶部交互工具栏 | 无 |
-| `whiplash2026@gmail.com` | Step 2 已完成并推送 `bbbfdfe` | 拉取 Step 3 并启动 Step 4 | Step 4：封装前端 ECharts 渲染组件（对接 `parseChartSpec` 与 `compileChartSpec`） | 无 |
+| `wyleeyuan@gmail.com` | Step 1、Step 3（`ChartSpec → ECharts Option` 编译器与主题 Token）已完成并推送至 `main` | 等待 Step 4 合入 | Step 5：实现图表卡片顶部交互工具栏 | 无（挂载契约在 `dsh 0.2.2-rc.5` 上已核对无误） |
+| `whiplash2026@gmail.com` | Step 2 已完成并推送 `bbbfdfe`；Step 4 已完成（`ChartView` / 骨架屏 / 主题解析 / 就地降级），39/39 测试通过；实机确认插件在 `rc.5` Desktop 上安装、启用，真实会话中 `chart` 围栏已渲染出图 | 无 | Step 6（宿主提示词）；Step 8（端到端回归） | 无 |
 
 ## 三、5 阶段 10 步开发路线图
 
@@ -26,7 +26,8 @@
 
 ### 阶段 2：核心双线并行
 - [x] **Step 3**（`wyleeyuan@gmail.com`）：实现 `ChartSpec → ECharts Option` 编译器（固化类 GPT 配色、圆角、网格、Tooltip 与深浅色主题）及快照单测
-- [ ] **Step 4**（`whiplash2026@gmail.com`）：封装前端 ECharts 渲染组件（流式骨架屏占位、闭合后按需渲染、自适应尺寸、解析失败无损降级回源码）
+- [x] **Step 4**（`whiplash2026@gmail.com`）：封装前端 ECharts 渲染组件（流式骨架屏占位、闭合后按需渲染、自适应尺寸、解析失败无损降级回源码）
+  - 已在真实会话中确认 `chart` 围栏渲染出图。骨架屏、非法内容降级、深色主题在实机上**尚未逐项确认**，留给 Step 8 的端到端回归；详见 DEV_LOG `[Step 4]`
 
 ### 阶段 3：类 GPT 交互打磨
 - [ ] **Step 5**（`wyleeyuan@gmail.com`）：实现图表卡片顶部交互工具栏（前端本地切换柱/折/面积/饼图、切换数据表/源码视图、全屏预览、导出 PNG/SVG）

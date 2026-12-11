@@ -35,8 +35,7 @@ await esbuild.build({
   sourcemap: true,
 });
 
-
-// 2. Build browser client entry (CJS wrapped in dsh's window.__ModuleLoader__.load)
+// 3. Build browser client entry (CJS wrapped in dsh's window.__ModuleLoader__.load)
 const clientResult = await esbuild.build({
   entryPoints: [resolve(rootDir, 'src/client/index.tsx')],
   bundle: true,
@@ -46,6 +45,8 @@ const clientResult = await esbuild.build({
   target: 'es2022',
   jsx: 'automatic',
   external: ['react', 'react-dom', 'react/jsx-runtime'],
+  // 该入口内联了 echarts,未压缩约 1.4 MB;压缩可显著缩短插件加载时间。
+  minify: true,
 });
 
 const rawClientCode = clientResult.outputFiles[0].text;

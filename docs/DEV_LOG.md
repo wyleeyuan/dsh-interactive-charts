@@ -22,6 +22,64 @@
   - ...
 ```
 
+## [Step 4] 前端 ECharts 渲染组件
+- **日期**：2026-12-11
+- **成员**：`whiplash2026@gmail.com`
+- **提交**：`feat(client): add ECharts ChartView with skeleton, theme tracking and in-place fallback`
+- **如何完成（实现思路与关键决策）**：
+  - 新增运行时依赖 `echarts@^6.1.0`，在 `ChartView` 内按需注册（`echarts/core` + `use([...])`），仅包含 `compileChartSpec` 产出的 Option 所需的 `BarChart` / `LineChart` / `PieChart`、`Grid` / `Tooltip` / `Legend` / `Title` 组件、`LegacyGridContainLabel` 与 `CanvasRenderer`。
+  - 新增 `src/client/ChartView.tsx`：`useRef` 容器 → `echarts.init(dom, undefined, { renderer: 'canvas' })` → `setOption(compileChartSpec(spec, { theme, typeOverride }), { notMerge: true })`；`ResizeObserver` 监听容器尺寸并 `resize()`（尺寸为 0 时跳过）；卸载时 `dispose()`。`init` / `setOption` / `resize` 任一抛错都**就地**降级为占位（隐藏画布、显示错误文案），不向上冒泡。
+  - 新增 `src/client/useChartTheme.ts`：`resolveChartTheme()` 按优先级解析主题——宿主主题服务 `ctx.theme.getTheme().active.colorScheme` → `<body data-ds-dark-theme>` 标记 → `'light'`；`useChartTheme()` 基于 `useSyncExternalStore` 订阅变化。**入口尚未调用 `configureChartTheme`**，因此当前实际生效的是 DOM 兜底分支，跟随主题切换的订阅还没接上。
+  - 新增 `src/client/styles.ts`：骨架屏动画需要 `@keyframes`，无法用内联 style 表达，故幂等注入一段极小的 `<style>`（含 `prefers-reduced-motion` 时关闭动画）。
+  - 升级 `src/client/ChartFenceCard.tsx`：临时解析桩 `tryParsePreviewSpec` 换成 `parseChartSpec`；流式态由文字占位改为骨架屏（使用 `--dsw-alias-*` token 跟随宿主主题）；就绪态渲染标题 / 副标题 + `ChartView`（高 320px），保留「查看源码 / 查看图表」切换。**三态契约未变**：`streaming` / `ready` 标记、解析失败返回 `children`。
+  - 按宿主契约修正：围栏层的根元素**不设外边距**（宿主的围栏块盒已负责它与相邻块的间距，层再加 margin 会双重间距）。来源：`dsh-client-ui-chat` README 的 fence layer 约定。
+  - 修复 `package.json` 缺失的 `dsh.bundle.patch` 声明（见下「安装验证」）。顺带把 `dependencies` 移到 `devDependencies` 之前。
+  - 构建脚本：client 入口开启 `minify`（内联 echarts 后体积 1.45 MB → 562 KB，gzip 193 KB）；修正 Step 3 留下的重复注释编号。
+  - **挂载入口 `src/client/index.tsx` 未改动**：成员 A 在 Step 1 定的契约在 `rc.5` 上是正确的（见下）。
+- **挂载契约核对（`dsh 0.2.2-rc.5`，读 `app.asar` 内源码与 README）**：
+  - `conversation.chat.markdown.fence` 存在，由 `dsh-client-ui-chat` 的 `conversation.view` 条目声明，种类为 `hoc`、作用域为 `session`。
+  - `ChatView` 对每个带语言的围栏调用 `renderSlot('conversation.chat.markdown.fence', fence, { entryKey: fence.lang, children: <FenceCodeBlock … diff={false} /> })`；owner props 带 `lang` / `code` / `streaming` / `meta`（info string 的剩余部分）。
+  - README 原文要点：`entryKey` 是**小写**的围栏语言；不渲染 `children` 的层替换代码块，渲染 `children` 的层是对它的装饰；层需自行捕获与内容相关的错误；**无法渲染未完成内容的层应在 `streaming` 为 true 时渲染 `children`**；层的根元素不设外边距。
+  - 宿主内置层用同样的描述符形状 `{ name, key, id }`（例如 math 层的 `id` 是 `@deepseek-ai/dsh-client-ui-chat/fence/math`），与本插件一致。
+  - 与实现的差异（有意保留）：流式期间本插件显示骨架屏而非 `children`。骨架屏不解析内容、不会崩溃，不违反「层自行捕获错误」的要求，且这是路线图与 Step 1 PoC 的既定设计；但它偏离 README 的推荐做法，改回「流式时显示源码」只需动 `ChartFenceCard` 的一个分支。
+- **安装与实机验证（隔离 `DSH_HOME`，未触碰真实 `~/.dsh`）**：
+  - **发现并修复：`package.json` 缺少 `dsh.bundle`**。未经此声明时 `dsh plugin --profile web add <目录>` 会警告 `declares no dsh.bundle — installed as a plain dependency, not a profile layer`，插件的 `cordis.patch.yml` 不会被应用，`--dump-config` 里也没有 `interactive-charts` 行。加上 `"dsh": { "bundle": { "patch": "./cordis.patch.yml" } }` 后，安装器把包名追加进 `dsh.profile.bundles`，配置树中出现 `# == dsh-interactive-charts` / `- id: interactive-charts` / `name: dsh-interactive-charts`。
+  - `dsh --version` → `0.2.2-rc.5`。
+  - `dsh web --no-open --port 0` 启动正常，服务端日志无插件报错。
+  - 浏览器打开后：宿主 boot 清单含 `id: dsh-interactive-charts`，其 `client.js` 已被请求（HTTP 200，575980 字节，即本次构建产物）；宿主当时处于深色模式（`<body data-ds-dark-theme>`、`color-scheme: dark`）。
+  - 宿主「Plugins → Installed plugins → dsh-interactive-charts」显示 **Components: 1 total · 1 running**，行 `interactive-charts` 状态 **Running**。
+- **涉及文件**：
+  - `src/client/ChartView.tsx`（新增）、`src/client/useChartTheme.ts`（新增）、`src/client/styles.ts`（新增）
+  - `src/client/ChartFenceCard.tsx`
+  - `scripts/build.mjs`、`package.json`、`package-lock.json`
+  - `tests/step4-chart-view.test.mjs`（新增）、`tests/step4-render.test.mjs`（新增）、`tests/helpers/client-bundle.mjs`（新增）
+  - `tests/step1-poc.test.mjs`（改用共享 helper，**断言未变**）
+  - `docs/PROGRESS.md`、`docs/DEV_LOG.md`
+- **验证方式与结果**：
+  - `npm run build` → 通过（`dist/host/index.js`、`dist/schema/index.js`、`dist/client/client.js`）
+  - `npm run typecheck` → 通过（`tsc --noEmit` 退出 0）
+  - `npm test` → **39/39 通过**（原 24 条无回归 + Step 4 新增 15 条）
+  - 组件层（`tests/step4-chart-view.test.mjs`，在 `vm` 沙箱中加载真实 `dist/client/client.js`）：流式骨架屏、就绪态标题与清洗后的 spec、无标题时不渲染空标题行、非法 spec 回退 `children`、**`init` 抛错时就地降级**（用真实内联的 echarts + 无 `getContext` 的容器触发）、容器始终无尺寸时安全跳过、深色 / 浅色主题解析。
+  - 真实渲染层（`tests/step4-render.test.mjs`，echarts SSR 模式，无需 DOM）：6 种图表配置 × 2 种主题全部出图且**无 ECharts 告警**；围栏源码 → `parseChartSpec` → `compileChartSpec` → echarts 的端到端链路；`typeOverride` 切换；主题 token 的颜色确实被绘制；`includeTitle` 行为。
+  - **实机端到端（`dsh 0.2.2-rc.5` Desktop，由成员 B 在真实会话中手动确认）**：通过 Plugins 面板的 Add plugin 安装本地目录并重启后，在会话里让模型输出 `chart` 围栏，**图表卡片渲染出图**。这一项同时说明客户端 `apply()` 注册 fence 层成功（此前只在隔离环境里看到 Host 侧 Running）。
+  - **仍未在实机上逐项确认**（留给 Step 8 的端到端回归）：
+    - 流式阶段的骨架屏、非法 `chart` 内容回退为普通代码块、`ResizeObserver` 的实际自适应。这三项只有自动化测试覆盖。
+    - 深色主题下的实际配色，以及切换主题后图表是否跟随——入口尚未接入主题服务，**已渲染的图表不会随主题切换自动更新**，需重新渲染才会更新。
+    - 以上确认只覆盖 Desktop；`dsh --profile web` 只验证到插件安装与运行。
+- **AI 建议检查与修正**（如使用 AI 辅助）：
+  - **一次因环境版本导致的误判，已更正**：本步开始时本机安装的是 `0.2.2-rc.1`。在那个构建里 `conversation.chat.markdown.fence` 确实不存在（`grep -a -c` 为 0；应用自带的 109 个槽位目录里没有它；Markdown 的 `code` 节点硬编码渲染，只特判 `math`），据此一度判断现有挂载点无效、需要整体替换 `assistant-step`。用户升级到 `rc.5` 后复核，该槽位存在且契约与成员 A 的 Step 1 记录一致。**结论：Step 1 的挂载契约是对的；误判的原因是把旧版本的行为当成了当前版本。**
+  - **`dsh.bundle` 缺失是真实存在的问题**，与版本无关：没有它插件不会被当作 profile 层。Step 1 记录的 `--dump-config` 验证显示当时配置树里有 `interactive-charts` 行，但本次通过 `dsh plugin add` 安装时它并不出现——两者为何不同我没有查证（可能当时带了 `--patch` 或手工加过 bundles），建议成员 A 确认一下自己当时的安装方式。
+  - **echarts 6.x 的导入路径与 5.x 不同**：按需引入的图表 / 组件已拆到 `echarts/charts`、`echarts/components`、`echarts/renderers` / `echarts/features`，`echarts/core` 只提供 `init` / `use` 等。5.x 时代的 `import { BarChart } from 'echarts/core'` 在 6.x 下得到 `undefined`。Step 3 交接提醒里的 `setOption(option, true)` 在 6.x 的类型下也不成立，第二个参数是 `SetOptionOpts` 对象，已改为 `{ notMerge: true }`。
+  - **`grid.containLabel` 弃用告警**：首次真实渲染时 echarts 打印 `Specified grid.containLabel but no use(LegacyGridContainLabel)`。已在 `ChartView` 注册 `LegacyGridContainLabel` 消除告警，不改变 `compile.ts` 的产出。是否改用 v6 推荐的 `grid.outerBoundsMode` 留给 `compile.ts` 的负责人决定——那会改变坐标轴布局。
+  - **测试夹具需要 `navigator`**：内联的 zrender 在模块作用域做环境探测，沙箱里有 `window` 却没有 `navigator` 时会抛 `ReferenceError`。给夹具补上 `navigator`（真实浏览器里天然存在）即可，不是产品代码问题。
+  - **测试断言的两次自我修正**：(1) echarts SSR 输出里带有随实例递增的 CSS 类名（`zr0-cls-0`、`zr1-cls-2`），直接比较字符串会误判“不确定”，归一化后才验证了渲染确定性；(2) 一度写了“主题服务优先于 DOM”的测试，但该分支从 bundle 外部无法注入，属于空断言，已删除并在“仍未验证”中如实列出。
+  - **一次偏离计划后的回退**：中途为了可测性引入了 `echartsRuntime.ts` 间接层，并打算为此改动 `index.tsx`；发现超出计划范围且并非必要后已删除。
+- **交接提醒（给下一位 `wyleeyuan@gmail.com`）**：
+  - Step 6 之前模型不会主动输出 `chart` 围栏。要手动触发，在会话里贴一个现成的 `chart` 代码块让模型原样复述即可，例如 `{"type":"bar","title":"季度营收","xAxis":["Q1","Q2"],"series":[{"name":"营收","data":[12,18]}]}`。
+  - Step 5 的交互工具栏可以直接基于现有结构扩展：`ChartFenceCard` 已有「查看源码 / 查看图表」切换；本地切换图表类型只需给 `ChartView` 传 `typeOverride`，它会以 `notMerge` 重编译，无需改动原始 `ChartSpec`。
+  - 接入主题服务：在入口 `apply(ctx)` 里调用 `configureChartTheme(ctx.theme, (listener) => ctx.on("theme/change", listener))`，并把 `'theme'` 加进导出的 `inject` 数组、把 `@deepseek-ai/dsh-client-ui-theme` 加进 `package.json` 的 `dsh.client.inject`。这一步会改动 `index.tsx` 与 Step 1 测试里 `inject` 的断言（`['slots']`），适合和 Step 5 一起做。
+  - `ChartView` 的注册清单集中在文件顶部，新增系列类型（如散点图）时在那里补登记，并同步 `tests/step4-render.test.mjs` 顶部的清单（测试与产品用同一份扩展，改了一处要改另一处）。
+
 ## [Step 3] `ChartSpec → ECharts Option` 编译器与类 GPT 视觉主题
 - **日期**：2026-12-11
 - **成员**：`wyleeyuan@gmail.com`
