@@ -49,3 +49,14 @@ export type ChartSpecParseResult =
   | { ok: false; error: import('./validate.js').ChartSpecParseError };
 
 export { sanitizeChartSpec, parseChartSpec, ChartSpecParseError } from './validate.js';
+export {
+  CHART_THEMES,
+  getChartThemeTokens,
+  type ChartTheme,
+  type ChartThemeTokens,
+} from './theme.js';
+export {
+  compileChartSpec,
+  type CompileChartOptions,
+  type CompiledEChartsOption,
+} from './compile.js';

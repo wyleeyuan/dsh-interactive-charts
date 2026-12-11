@@ -22,6 +22,30 @@
   - ...
 ```
 
+## [Step 3] `ChartSpec → ECharts Option` 编译器与类 GPT 视觉主题
+- **日期**：2026-12-11
+- **成员**：`wyleeyuan@gmail.com`
+- **提交**：`feat(schema): add GPT-style ECharts option compiler and theme tokens`（已推送至 `origin/main`）
+- **如何完成（实现思路与关键决策）**：
+  - 新增 `src/schema/theme.ts`：导出 `CHART_THEMES`（`'light' | 'dark'`）与 `getChartThemeTokens(theme)`，固化类 GPT 网页端 8 色低饱和配色板以及深浅色下的坐标轴、虚线网格、Tooltip 背景/边框/文字和饼图描边语义 Token。
+  - 新增 `src/schema/compile.ts`：实现纯函数 `compileChartSpec(spec, options?)`，保持零外部依赖且产出 100% 纯 JSON-serializable ECharts Option（无函数回调、强制 `tooltip.renderMode: 'richText'` 防 XSS）：
+    - 支持 `bar`（圆角柱形、最大宽度 36、可选堆叠）、`line`（柔和曲线 `smooth: 0.25`、单点显标）、`area`（渐变半透明填充、可选堆叠）、`pie`（现代环形 `['42%', '70%']` + 切片圆角；单系列按 `xAxis` 配对，多系列切饼图自动按系列总量聚合）；
+    - 预留 `typeOverride` 参数供 Step 5 前端本地零延迟切换图表类型（非法值自动回退 `spec.type`），复用 Step 2 的 `CHART_TYPES` 常量；
+    - 缺失/不足的 `xAxis` 自动补全 `#1, #2...`；默认由外层卡片渲染标题（`includeTitle` 可选开启）。
+  - 在 `src/schema/index.ts` 统一再导出 `compileChartSpec`、`getChartThemeTokens`、`CHART_THEMES` 及相关类型，自动随 `dist/schema/index.js` 输出。
+  - 新增 `tests/step3-compile.test.mjs`（6 组单测）覆盖四类图表、堆叠、双主题、`typeOverride`、缺失 `xAxis`、`includeTitle` 与纯 JSON 安全不变量。
+- **涉及文件**：
+  - `src/schema/theme.ts`（新增）、`src/schema/compile.ts`（新增）、`src/schema/index.ts`
+  - `tests/step3-compile.test.mjs`（新增）
+  - `docs/PROGRESS.md`、`docs/DEV_LOG.md`
+- **验证方式与结果**：
+  - `npm run build` → 通过（`dist/host/index.js`、`dist/schema/index.js`、`dist/client/client.js`）
+  - `npm run typecheck` → 通过（`tsc --noEmit` 退出 0）
+  - `npm test` → **24/24 通过**（Step 1 的 2 条 + Step 2 的 16 条 + Step 3 新增 6 条）
+- **交接提醒（给下一位 `whiplash2026@gmail.com` 接手 Step 4）**：
+  - Step 4 请在 `src/client/` 中引入 `echarts` 并升级 `ChartFenceCard.tsx`：将临时解析替换为 `parseChartSpec`，通过 `compileChartSpec(spec, { theme })` 生成配置并交给 `echartsInstance.setOption(option, true)`，补齐流式骨架屏、容器 `ResizeObserver` 自适应与解析失败降级回 `children`。
+  - Step 5 后续本地切换图表类型只需传入 `{ theme, typeOverride: activeType }` 即可重编译，无需修改原始 `ChartSpec`。
+
 ## [Step 2] `ChartSpec` 协议定稿、白名单校验器与清洗规则
 - **日期**：2026-12-10
 - **成员**：`whiplash2026@gmail.com`

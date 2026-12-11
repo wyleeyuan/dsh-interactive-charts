@@ -15,8 +15,8 @@
 
 | 成员（Git 邮箱） | 当前已完成 | 正在进行 | 下一步计划 | 阻塞项 |
 | --- | --- | --- | --- | --- |
-| `wyleeyuan@gmail.com` | Step 1 已完成并推送至 `main` | 衔接后续前端工作 | Step 4：封装前端 ECharts 渲染组件（待 Step 2/3 契约稳定后并行） | 无 |
-| `whiplash2026@gmail.com` | Step 2 已完成 | Step 3：实现 `ChartSpec → ECharts Option` 编译器 | 复用 Step 2 的 `CHART_TYPES`/`CHART_SPEC_LIMITS` 常量与 `ChartSpec` 定稿字段，编写快照单测 | 无 |
+| `wyleeyuan@gmail.com` | Step 1、Step 3（`ChartSpec → ECharts Option` 编译器与主题 Token）已完成并推送至 `main` | 等待 Step 4 合入 | Step 5：实现图表卡片顶部交互工具栏 | 无 |
+| `whiplash2026@gmail.com` | Step 2 已完成并推送 `bbbfdfe` | 拉取 Step 3 并启动 Step 4 | Step 4：封装前端 ECharts 渲染组件（对接 `parseChartSpec` 与 `compileChartSpec`） | 无 |
 
 ## 三、5 阶段 10 步开发路线图
 
@@ -25,8 +25,8 @@
 - [x] **Step 2**（`whiplash2026@gmail.com`）：定稿 `ChartSpec` 极简 JSON 协议、严格白名单校验器与非法字段清洗规则，补全边界单测
 
 ### 阶段 2：核心双线并行
-- [ ] **Step 3**（`whiplash2026@gmail.com`）：实现 `ChartSpec → ECharts Option` 编译器（固化类 GPT 配色、圆角、网格、Tooltip 与深浅色主题）及快照单测
-- [ ] **Step 4**（`wyleeyuan@gmail.com`）：封装前端 ECharts 渲染组件（流式骨架屏占位、闭合后按需渲染、自适应尺寸、解析失败无损降级回源码）
+- [x] **Step 3**（`wyleeyuan@gmail.com`）：实现 `ChartSpec → ECharts Option` 编译器（固化类 GPT 配色、圆角、网格、Tooltip 与深浅色主题）及快照单测
+- [ ] **Step 4**（`whiplash2026@gmail.com`）：封装前端 ECharts 渲染组件（流式骨架屏占位、闭合后按需渲染、自适应尺寸、解析失败无损降级回源码）
 
 ### 阶段 3：类 GPT 交互打磨
 - [ ] **Step 5**（`wyleeyuan@gmail.com`）：实现图表卡片顶部交互工具栏（前端本地切换柱/折/面积/饼图、切换数据表/源码视图、全屏预览、导出 PNG/SVG）
