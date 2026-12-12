@@ -29,6 +29,8 @@ export interface ChartViewProps {
   theme: ChartTheme;
   /** 覆盖 spec.type(Step 5 本地切换图表类型用)。 */
   typeOverride?: ChartType;
+  /** 实例就绪/销毁回调，供外层工具栏导出 PNG 使用。 */
+  onChartReady?: (chart: EChartsType | null) => void;
 }
 
 function describeError(cause: unknown): string {
@@ -43,9 +45,11 @@ function describeError(cause: unknown): string {
  * - `init` / `setOption` / `resize` 任一抛错都就地降级为占位,不影响外层卡片;
  *   出错时隐藏画布容器,避免占位与画布重叠。
  */
-export function ChartView({ spec, theme, typeOverride }: ChartViewProps) {
+export function ChartView({ spec, theme, typeOverride, onChartReady }: ChartViewProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const chartRef = useRef<EChartsType | null>(null);
+  const onChartReadyRef = useRef(onChartReady);
+  onChartReadyRef.current = onChartReady;
   const [error, setError] = useState<string | null>(null);
 
   // 创建与销毁:仅挂载一次。
@@ -58,6 +62,7 @@ export function ChartView({ spec, theme, typeOverride }: ChartViewProps) {
       // StrictMode 双调用或同一 DOM 复用时,先复用已有实例以免重复 init 抛错。
       chart = echarts.getInstanceByDom(container) ?? echarts.init(container, undefined, { renderer: 'canvas' });
       chartRef.current = chart;
+      onChartReadyRef.current?.(chart);
     } catch (cause) {
       setError(`图表初始化失败: ${describeError(cause)}`);
       return undefined;
@@ -79,6 +84,7 @@ export function ChartView({ spec, theme, typeOverride }: ChartViewProps) {
 
     return () => {
       observer?.disconnect();
+      onChartReadyRef.current?.(null);
       chart?.dispose();
       chartRef.current = null;
     };

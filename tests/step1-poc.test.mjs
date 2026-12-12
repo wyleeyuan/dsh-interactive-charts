@@ -17,7 +17,7 @@ test('built client bundle externalizes react and registers chart fence slots', a
 
   assert.ok(requestedModules.includes('react'), 'should require host react');
   assert.ok(requestedModules.includes('react/jsx-runtime'), 'should require host react/jsx-runtime');
-  assert.deepEqual(Array.from(exportsObj.inject), ['slots']);
+  assert.deepEqual(Array.from(exportsObj.inject), ['slots', 'theme']);
   assert.equal(typeof exportsObj.apply, 'function');
 
   const registrations = applyWithFakeSlots();

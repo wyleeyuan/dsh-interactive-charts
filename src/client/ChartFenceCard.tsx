@@ -1,6 +1,10 @@
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
-import { parseChartSpec } from '../schema/index.js';
+import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import type { EChartsType } from 'echarts/core';
+import { CHART_TYPES, parseChartSpec, type ChartType } from '../schema/index.js';
+import { ChartDataTable } from './ChartDataTable.js';
+import { ChartFullscreenModal } from './ChartFullscreenModal.js';
 import { ChartView } from './ChartView.js';
+import { exportChartAsPng, exportChartAsSvg } from './exportChart.js';
 import { injectGlobalStyles } from './styles.js';
 import { useChartTheme } from './useChartTheme.js';
 
@@ -11,8 +15,17 @@ export interface FenceLayerProps {
   children?: ReactNode;
 }
 
+type ViewMode = 'chart' | 'table' | 'source';
+
 /** 图表区高度:折线/柱状需要足够的纵向空间,饼图在此高度下也不拥挤。 */
 const CHART_HEIGHT = 320;
+
+const CHART_TYPE_LABELS: Record<ChartType, string> = {
+  bar: '柱状',
+  line: '折线',
+  area: '面积',
+  pie: '饼图',
+};
 
 /**
  * 围栏层的根元素不设外边距:宿主的围栏块盒已经负责它与相邻块的间距,
@@ -28,15 +41,49 @@ const headerStyle: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  gap: '12px',
+  flexWrap: 'wrap',
+  gap: '10px',
   marginBottom: '12px',
 };
 
-const sourceToggleStyle: CSSProperties = {
-  border: '1px solid var(--dsw-alias-border-l4, rgba(128, 128, 128, 0.35))',
+const toolbarStyle: CSSProperties = {
+  display: 'flex',
+  alignItems: 'center',
+  flexWrap: 'wrap',
+  gap: '6px',
+};
+
+const segmentedGroupStyle: CSSProperties = {
+  display: 'inline-flex',
+  alignItems: 'center',
+  border: '1px solid var(--dsw-alias-border-l4, rgba(128, 128, 128, 0.3))',
   borderRadius: '8px',
-  padding: '4px 10px',
+  padding: '2px',
+  gap: '2px',
+};
+
+function toolButtonStyle(active = false): CSSProperties {
+  return {
+    border: active
+      ? '1px solid var(--dsw-alias-border-l4, rgba(128, 128, 128, 0.4))'
+      : '1px solid transparent',
+    borderRadius: '6px',
+    padding: '3px 8px',
+    fontSize: '12px',
+    lineHeight: 1.4,
+    background: active ? 'var(--dsw-alias-bg-subtle, rgba(128, 128, 128, 0.16))' : 'transparent',
+    color: 'inherit',
+    fontWeight: active ? 600 : 400,
+    cursor: 'pointer',
+  };
+}
+
+const actionButtonStyle: CSSProperties = {
+  border: '1px solid var(--dsw-alias-border-l4, rgba(128, 128, 128, 0.3))',
+  borderRadius: '8px',
+  padding: '4px 9px',
   fontSize: '12px',
+  lineHeight: 1.4,
   background: 'transparent',
   color: 'inherit',
   cursor: 'pointer',
@@ -72,10 +119,19 @@ const skeletonBlockStyle: CSSProperties = {
 };
 
 export function ChartFenceCard({ code, streaming, children }: FenceLayerProps): ReactNode {
-  const [showSource, setShowSource] = useState(false);
+  const [viewMode, setViewMode] = useState<ViewMode>('chart');
+  const [typeOverride, setTypeOverride] = useState<ChartType | undefined>(undefined);
+  const [fullscreen, setFullscreen] = useState(false);
+  const chartInstanceRef = useRef<EChartsType | null>(null);
   const theme = useChartTheme();
+
   // 骨架屏动画依赖 @keyframes,挂载后注入一次(幂等;放在 effect 里避免渲染期副作用)。
   useEffect(() => injectGlobalStyles(), []);
+  // 围栏源码变化时重置本地类型覆盖，避免新图表沿用旧图的覆盖类型。
+  useEffect(() => {
+    setTypeOverride(undefined);
+  }, [code]);
+
   // 流式期间 code 不完整,不解析;闭合后再校验(失败则降级回源码)。
   const parseResult = useMemo(() => (streaming ? null : parseChartSpec(code)), [code, streaming]);
 
@@ -94,6 +150,115 @@ export function ChartFenceCard({ code, streaming, children }: FenceLayerProps): 
   }
 
   const { spec } = parseResult;
+  const activeType: ChartType = typeOverride ?? spec.type;
+
+  const renderToolbar = (inFullscreen: boolean) => (
+    <div data-dsh-interactive-charts="toolbar" style={toolbarStyle}>
+      <div role="group" aria-label="切换图表类型" style={segmentedGroupStyle}>
+        {CHART_TYPES.map((chartType) => {
+          const isActive = viewMode === 'chart' && activeType === chartType;
+          return (
+            <button
+              key={chartType}
+              type="button"
+              data-dsh-interactive-charts={`type-${chartType}`}
+              aria-pressed={isActive}
+              style={toolButtonStyle(isActive)}
+              onClick={() => {
+                setTypeOverride(chartType);
+                setViewMode('chart');
+              }}
+            >
+              {CHART_TYPE_LABELS[chartType]}
+            </button>
+          );
+        })}
+      </div>
+
+      <button
+        type="button"
+        data-dsh-interactive-charts="toggle-table"
+        aria-pressed={viewMode === 'table'}
+        style={{
+          ...actionButtonStyle,
+          background:
+            viewMode === 'table'
+              ? 'var(--dsw-alias-bg-subtle, rgba(128, 128, 128, 0.16))'
+              : 'transparent',
+        }}
+        onClick={() => setViewMode((prev) => (prev === 'table' ? 'chart' : 'table'))}
+      >
+        数据表
+      </button>
+
+      <button
+        type="button"
+        data-dsh-interactive-charts="toggle-source"
+        aria-pressed={viewMode === 'source'}
+        style={{
+          ...actionButtonStyle,
+          background:
+            viewMode === 'source'
+              ? 'var(--dsw-alias-bg-subtle, rgba(128, 128, 128, 0.16))'
+              : 'transparent',
+        }}
+        onClick={() => setViewMode((prev) => (prev === 'source' ? 'chart' : 'source'))}
+      >
+        {viewMode === 'source' ? '图表' : '源码'}
+      </button>
+
+      <button
+        type="button"
+        data-dsh-interactive-charts="export-png"
+        title="导出高清 PNG"
+        style={actionButtonStyle}
+        onClick={() => exportChartAsPng(chartInstanceRef.current, spec, theme)}
+      >
+        PNG
+      </button>
+
+      <button
+        type="button"
+        data-dsh-interactive-charts="export-svg"
+        title="导出矢量 SVG"
+        style={actionButtonStyle}
+        onClick={() => exportChartAsSvg(spec, { theme, typeOverride: activeType })}
+      >
+        SVG
+      </button>
+
+      <button
+        type="button"
+        data-dsh-interactive-charts={inFullscreen ? 'close-fullscreen' : 'open-fullscreen'}
+        aria-pressed={inFullscreen}
+        style={actionButtonStyle}
+        onClick={() => setFullscreen((prev) => !prev)}
+      >
+        {inFullscreen ? '退出全屏' : '全屏'}
+      </button>
+    </div>
+  );
+
+  const renderBody = (height: number | string) => {
+    if (viewMode === 'source') {
+      return children ?? <pre style={{ margin: 0, overflowX: 'auto', fontSize: '12px' }}>{code}</pre>;
+    }
+    if (viewMode === 'table') {
+      return <ChartDataTable spec={spec} />;
+    }
+    return (
+      <div style={{ height }}>
+        <ChartView
+          spec={spec}
+          theme={theme}
+          typeOverride={activeType}
+          onChartReady={(instance) => {
+            chartInstanceRef.current = instance;
+          }}
+        />
+      </div>
+    );
+  };
 
   return (
     <div data-dsh-interactive-charts="ready" style={cardStyle}>
@@ -101,30 +266,27 @@ export function ChartFenceCard({ code, streaming, children }: FenceLayerProps): 
         <div style={{ minWidth: 0 }}>
           {spec.title || spec.subtitle ? (
             <>
-              <div style={{ fontWeight: 600, fontSize: '14px' }}>{spec.title}</div>
+              {spec.title ? <div style={{ fontWeight: 600, fontSize: '14px' }}>{spec.title}</div> : null}
               {spec.subtitle ? (
                 <div style={{ fontSize: '12px', opacity: 0.72 }}>{spec.subtitle}</div>
               ) : null}
             </>
           ) : null}
         </div>
-        <button
-          type="button"
-          onClick={() => setShowSource((prev) => !prev)}
-          style={sourceToggleStyle}
-          aria-pressed={showSource}
-        >
-          {showSource ? '查看图表' : '查看源码'}
-        </button>
+        {renderToolbar(false)}
       </div>
 
-      {showSource ? (
-        (children ?? <pre style={{ margin: 0, overflowX: 'auto', fontSize: '12px' }}>{code}</pre>)
-      ) : (
-        <div style={{ height: CHART_HEIGHT }}>
-          <ChartView spec={spec} theme={theme} />
-        </div>
-      )}
+      {renderBody(CHART_HEIGHT)}
+
+      <ChartFullscreenModal
+        open={fullscreen}
+        title={spec.title}
+        subtitle={spec.subtitle}
+        toolbar={renderToolbar(true)}
+        onClose={() => setFullscreen(false)}
+      >
+        {renderBody('min(64vh, 560px)')}
+      </ChartFullscreenModal>
     </div>
   );
 }

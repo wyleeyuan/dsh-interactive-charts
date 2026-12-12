@@ -22,6 +22,36 @@
   - ...
 ```
 
+## [Step 5] 类 GPT 交互工具栏、数据表/全屏/导出与宿主主题订阅
+- **日期**：2026-12-12
+- **成员**：`wyleeyuan@gmail.com`
+- **提交**：`feat(client): add interactive chart toolbar, data table, fullscreen modal, export and theme subscription`（已推送至 `origin/main`）
+- **如何完成（实现思路与关键决策）**：
+  - 升级 `src/client/ChartFenceCard.tsx`：在卡片头部实现完整的类 GPT 交互工具栏，支持四类图表（`柱状 / 折线 / 面积 / 饼图`）分段按钮本地零延迟切换（向 `ChartView` 传 `typeOverride`，不改动原始 `ChartSpec`；围栏 `code` 变更时自动重置 `typeOverride`）；支持 `数据表 / 源码 / 图表` 视图切换，点击任意图表类型按钮可自动从数据表或源码切回图表态；根元素继续不设 `margin`，保持 `dsh` 围栏层契约。
+  - 新增 `src/client/ChartDataTable.tsx`：将 `ChartSpec` 渲染为可横向/纵向滚动的紧凑表格（`data-dsh-interactive-charts="data-table"`），展示类目列及右对齐等宽数字列，自动在表头拼接 `unit` 单位后缀，缺失值以 `—` 占位。
+  - 新增 `src/client/ChartFullscreenModal.tsx`：独立全屏预览弹窗（`data-dsh-interactive-charts="fullscreen-modal"`、`role="dialog"`、`aria-modal="true"`），复用顶部交互工具栏，支持点击遮罩层、点击「退出全屏」按钮及 `Escape` 键关闭（卸载时清理 `keydown` 监听）。
+  - 新增 `src/client/exportChart.ts`：
+    - `exportChartAsPng`：借助 `ChartView` 新增的 `onChartReady` 回调获取当前 ECharts 实例，以 `pixelRatio: 2` 及当前深浅色背景色导出高清 PNG；
+    - `exportChartAsSvg` / `renderChartToSvgString`：按需注册 `SVGRenderer`，通过 ECharts SSR 离屏渲染生成纯矢量 SVG 字符串（包含标题与当前 `typeOverride`），经 `Blob` + `URL.createObjectURL` 触发下载并在 `finally` 中释放 Object URL；
+    - `sanitizeExportFilename`：清洗标题中的非法路径字符并限制长度，回退默认名 `chart`。
+  - 接入宿主主题服务（承接 Step 4 交接提醒）：在 `src/client/index.tsx` 中将 `inject` 更新为 `['slots', 'theme'] as const`，并在 `apply(ctx)` 调用 `configureChartTheme(ctx.theme, subscribe)` 订阅 `theme/change` 事件；同步在 `package.json` 的 `dsh.client.inject` 追加 `@deepseek-ai/dsh-client-ui-theme`。
+  - 更新 `src/client/ChartView.tsx`：新增可选 `onChartReady?: (chart: EChartsType | null) => void`（通过 `useRef` 保持引用稳定，不改变挂载 effect 依赖，完全保留 Step 4 的生命周期与就地降级逻辑）。
+- **涉及文件**：
+  - `src/client/ChartDataTable.tsx`（新增）、`src/client/ChartFullscreenModal.tsx`（新增）、`src/client/exportChart.ts`（新增）
+  - `src/client/ChartFenceCard.tsx`、`src/client/ChartView.tsx`、`src/client/index.tsx`、`package.json`
+  - `tests/step5-toolbar.test.mjs`（新增，5 组单测）、`tests/step1-poc.test.mjs`（更新 `inject` 断言）、`tests/helpers/client-bundle.mjs`（假 React 按组件隔离 hook 状态、`walk` 支持嵌套数组）
+  - `docs/PROGRESS.md`、`docs/DEV_LOG.md`
+- **验证方式与结果**：
+  - `npm run build` → 通过（产出 `dist/host/index.js`、`dist/schema/index.js`、`dist/client/client.js`）
+  - `npm run typecheck` → 通过（`tsc --noEmit` 退出 0）
+  - `npm test` → **44/44 通过**（Step 1~4 原有 39 条全绿无回归 + Step 5 新增 5 条：图表类型切换与跨视图切回、数据表/源码视图切换、全屏弹窗打开/遮罩与 `Escape` 关闭及监听清理、真实离屏 SVG 与 2x PNG 导出及文件名清洗、宿主 `ctx.theme` 优先于 DOM 兜底及 `theme/change` 事件响应）
+- **AI 建议检查与修正**（如使用 AI 辅助）：
+  - **测试夹具 hook 状态串扰修复**：Step 5 给 `ChartFenceCard` 增加 `useState` 后，`tests/step4-chart-view.test.mjs` 中 `ChartView` 降级用例失败——根因是 `tests/helpers/client-bundle.mjs` 的 `createFakeReact()` 原先所有组件共享同一个扁平 `values[]` 数组，`ChartFenceCard` 的 `viewMode`（`'chart'`）污染了随后渲染的 `ChartView` 的 `error` state。已升级 `createFakeReact()` 按组件隔离 hook 存储，并让 `walk()` 支持递归遍历 JSX `.map()` 产生的嵌套数组。
+  - **沙箱离屏 SVG 导出环境补全**：`vm.runInNewContext` 中 ECharts `SVGRenderer` 离屏初始化会调用 `document.createElement('canvas')` 测量文本以及 `setTimeout`/`clearTimeout`，在导出单测的假全局环境中补齐后即可运行真实的 ECharts 离屏 SVG 生成验证。
+- **交接提醒（给下一位 `whiplash2026@gmail.com` 接手 Step 6）**：
+  - 前端渲染、顶部交互工具栏、数据表、全屏预览、PNG/SVG 导出与宿主主题服务订阅均已就绪，且完全不触碰 `src/host/`。
+  - Step 6 请在 `src/host/` 实现宿主插件（注入精简系统提示词或 Skill），直接复用 `src/schema/` 导出的 `CHART_TYPES` 与 `CHART_SPEC_LIMITS`，引导模型在需要数据可视化时稳定输出 ````chart` 代码块。
+
 ## [Step 4] 前端 ECharts 渲染组件
 - **日期**：2026-12-11
 - **成员**：`whiplash2026@gmail.com`

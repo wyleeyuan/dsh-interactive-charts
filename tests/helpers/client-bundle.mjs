@@ -38,30 +38,45 @@ export function createFakeDocument({ dark = false } = {}) {
  * `render()` 会在每次调用组件前重置 hook 游标。
  */
 export function createFakeReact() {
-  const values = [];
-  const refs = [];
+  const defaultStore = { values: [], refs: [] };
+  const componentStores = new Map();
+  let activeStore = defaultStore;
+  let lastStore = defaultStore;
   let pending = [];
   let valueCursor = 0;
   let refCursor = 0;
 
+  function getStore(component) {
+    let store = componentStores.get(component);
+    if (!store) {
+      store = { values: [], refs: [] };
+      componentStores.set(component, store);
+    }
+    return store;
+  }
+
   const react = {
     Fragment: Symbol('Fragment'),
     useState(initial) {
+      const store = activeStore;
       const index = valueCursor++;
-      if (!(index in values)) values[index] = typeof initial === 'function' ? initial() : initial;
+      if (!(index in store.values)) {
+        store.values[index] = typeof initial === 'function' ? initial() : initial;
+      }
       return [
-        values[index],
+        store.values[index],
         (next) => {
-          values[index] = typeof next === 'function' ? next(values[index]) : next;
+          store.values[index] = typeof next === 'function' ? next(store.values[index]) : next;
         },
       ];
     },
     useMemo: (factory) => factory(),
     useCallback: (callback) => callback,
     useRef(initial) {
+      const store = activeStore;
       const index = refCursor++;
-      if (!(index in refs)) refs[index] = { current: initial };
-      return refs[index];
+      if (!(index in store.refs)) store.refs[index] = { current: initial };
+      return store.refs[index];
     },
     useEffect(effect) {
       pending.push(effect);
@@ -80,20 +95,27 @@ export function createFakeReact() {
       }
       return cleanups;
     },
-    /** 调用组件函数并返回元素树(重置 hook 游标)。 */
+    /** 调用组件函数并返回元素树(按组件隔离 hook 状态并重置游标)。 */
     render(component, props) {
+      const prevStore = activeStore;
+      activeStore = getStore(component);
+      lastStore = activeStore;
       valueCursor = 0;
       refCursor = 0;
       pending = [];
-      return component(props);
+      try {
+        return component(props);
+      } finally {
+        activeStore = prevStore;
+      }
     },
-    /** 第 `index` 个 useRef 返回的对象(按本轮渲染中的调用顺序)。 */
+    /** 最近一次 render 的组件中第 `index` 个 useRef 返回的对象。 */
     refAt(index) {
-      return refs[index];
+      return lastStore.refs[index];
     },
-    /** 当前 state 值快照(按 useState 调用顺序)。 */
+    /** 最近一次 render 的组件当前 state 值快照。 */
     stateValues() {
-      return values.slice();
+      return lastStore.values.slice();
     },
   };
   return react;
@@ -162,13 +184,22 @@ function childrenOf(node) {
   return Array.isArray(children) ? children : [children];
 }
 
-/** 先序遍历元素树,对每个元素调用 `visit`;`visit` 返回 true 时提前终止。 */
+/** 先序遍历元素树(支持 JSX `.map()` 产生的嵌套数组),对每个元素调用 `visit`;`visit` 返回 true 时提前终止。 */
 export function walk(tree, visit) {
-  if (tree === null || typeof tree !== 'object') return;
-  if (visit(tree)) return;
-  for (const child of childrenOf(tree)) {
-    if (child !== null && typeof child === 'object') walk(child, visit);
+  if (tree === null || typeof tree !== 'object') return false;
+  if (Array.isArray(tree)) {
+    for (const item of tree) {
+      if (walk(item, visit)) return true;
+    }
+    return false;
   }
+  if (visit(tree)) return true;
+  for (const child of childrenOf(tree)) {
+    if (child !== null && typeof child === 'object') {
+      if (walk(child, visit)) return true;
+    }
+  }
+  return false;
 }
 
 /** 深度优先查找第一个满足条件的元素。 */
