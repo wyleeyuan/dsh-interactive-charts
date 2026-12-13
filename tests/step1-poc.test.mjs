@@ -21,10 +21,10 @@ test('built client bundle externalizes react and registers chart fence slots', a
   assert.equal(typeof exportsObj.apply, 'function');
 
   const registrations = applyWithFakeSlots();
-  assert.equal(registrations.length, 2);
+  assert.equal(registrations.length, 4);
   assert.deepEqual(
     registrations.map((r) => r.descriptor.key),
-    ['chart', 'interactive-chart']
+    ['chart', 'interactive-chart', 'flow', 'interactive-flow']
   );
 
   const ChartFenceCard = registrations[0].component;

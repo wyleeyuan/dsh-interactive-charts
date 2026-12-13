@@ -66,3 +66,29 @@ export {
   parseTableNumber,
   type MarkdownTableParseOptions,
 } from './table.js';
+export {
+  FLOW_DIRECTIONS,
+  FLOW_NODE_KINDS,
+  FLOW_SPEC_LIMITS,
+  FlowSpecParseError,
+  buildFlowWalkthrough,
+  edgeKey,
+  parseFlowSpec,
+  sanitizeFlowSpec,
+  type FlowDirection,
+  type FlowEdge,
+  type FlowNode,
+  type FlowNodeKind,
+  type FlowSpec,
+  type FlowSpecParseResult,
+  type FlowStep,
+} from './flow.js';
+export {
+  getFlowVisualTokens,
+  layoutFlowSpec,
+  renderFlowToSvgString,
+  type FlowLayoutResult,
+  type FlowVisualTokens,
+  type PositionedFlowEdge,
+  type PositionedFlowNode,
+} from './flowLayout.js';

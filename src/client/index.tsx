@@ -1,10 +1,12 @@
 import type { ComponentType } from 'react';
 import { ChartFenceCard, type FenceLayerProps } from './ChartFenceCard.js';
+import { FlowFenceCard } from './FlowFenceCard.js';
 import { attachMarkdownTableEnhancer } from './tableEnhancer.js';
 import { configureChartTheme, type ThemeService } from './useChartTheme.js';
 
 export const FENCE_SLOT_NAME = 'conversation.chat.markdown.fence';
 export const CHART_FENCE_KEYS = ['chart', 'interactive-chart'] as const;
+export const FLOW_FENCE_KEYS = ['flow', 'interactive-flow'] as const;
 
 interface SlotRegisterDescriptor {
   name: string;
@@ -44,6 +46,19 @@ export function apply(ctx: ClientPluginContext): void {
           id: `dsh-interactive-charts/fence/${key}`,
         },
         ChartFenceCard
+      )
+    );
+  }
+
+  for (const key of FLOW_FENCE_KEYS) {
+    ctx.slots.inject(FENCE_SLOT_NAME, () =>
+      ctx.slots.register(
+        {
+          name: FENCE_SLOT_NAME,
+          key,
+          id: `dsh-interactive-charts/fence/${key}`,
+        },
+        FlowFenceCard
       )
     );
   }

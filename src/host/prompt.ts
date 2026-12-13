@@ -1,16 +1,23 @@
-import { CHART_SPEC_LIMITS, CHART_TYPES } from '../schema/index.js';
+import {
+  CHART_SPEC_LIMITS,
+  CHART_TYPES,
+  FLOW_DIRECTIONS,
+  FLOW_NODE_KINDS,
+  FLOW_SPEC_LIMITS,
+} from '../schema/index.js';
 
 /**
- * `chart` 代码块的提示词。
+ * `chart` 与 `flow` 代码块的提示词。
  *
  * 这段文本会进入系统提示词,对所有会话生效,所以:
- * - 保持精简,只在「图表明显比表格更清楚」时引导模型出图(保守触发);
+ * - 保持精简,只在「图表明显比表格更清楚」或「流程图明显比纯文字更易懂」时引导模型出图(保守触发);
  * - 只写会导致解析失败、或实测确认会画错/画得误导的约束,不罗列样式细节(前端已兜底);
  * - 不能包含连续的两个左花括号 `{{`:宿主的提示词插值只认它,且没有转义语法。
  *   注册时已设 `interpolate: false`,这里再由测试守一道。
  */
 
 const FENCE_LANG = 'chart';
+const FLOW_FENCE_LANG = 'flow';
 
 /** 给模型看的示例:一行 JSON,覆盖全部可选字段,不含 `{{`。 */
 export const CHART_EXAMPLE = {
@@ -25,14 +32,39 @@ export const CHART_EXAMPLE = {
   ],
 } as const;
 
-function fence(content: string): string {
-  return '```' + FENCE_LANG + '\n' + content + '\n```';
+/** 概念讲解交互流程图示例:一行 JSON,不含 `{{`。 */
+export const FLOW_EXAMPLE = {
+  title: 'HTTP Cache Lookup',
+  subtitle: 'Browser to Origin',
+  direction: 'LR',
+  nodes: [
+    { id: 'req', label: 'Request', summary: 'Browser fetches URL', detail: 'The browser checks whether a fresh response is already cached locally.', kind: 'start' },
+    { id: 'check', label: 'Fresh Cache?', summary: 'Check Cache-Control', detail: 'Validates max-age and ETag headers before sending a network request.', kind: 'decision' },
+    { id: 'hit', label: 'Cache Hit', summary: 'Instant return', detail: 'Serves the response directly from local memory or disk without hitting the network.', kind: 'end' },
+    { id: 'origin', label: 'Origin Server', summary: 'Fetch & store', detail: 'Contacts the origin server, receives the payload, and updates the local cache.', kind: 'highlight' },
+  ],
+  edges: [
+    { from: 'req', to: 'check' },
+    { from: 'check', to: 'hit', label: 'Hit' },
+    { from: 'check', to: 'origin', label: 'Miss' },
+  ],
+  steps: [
+    { title: 'Check local cache', description: 'Every request first checks local cache freshness rules.', nodes: ['req', 'check'] },
+    { title: 'Serve or fetch origin', description: 'A fresh hit returns immediately; a miss fetches from origin and caches the result.', nodes: ['check', 'hit', 'origin'] },
+  ],
+} as const;
+
+function fence(lang: string, content: string): string {
+  return '```' + lang + '\n' + content + '\n```';
 }
 
 export function buildChartGuidance(): string {
   const types = CHART_TYPES.join(' | ');
   const { maxSeries, maxDataPoints, maxStringLength } = CHART_SPEC_LIMITS;
   const example = JSON.stringify(CHART_EXAMPLE);
+  const flowDirections = FLOW_DIRECTIONS.join(' | ');
+  const flowKinds = FLOW_NODE_KINDS.join(' | ');
+  const flowExample = JSON.stringify(FLOW_EXAMPLE);
 
   return [
     '## Interactive charts',
@@ -76,9 +108,29 @@ export function buildChartGuidance(): string {
     '',
     '### Example',
     '',
-    fence(example),
+    fence(FENCE_LANG, example),
     '',
     `If the data is not suitable for any of the four types, use a table instead of a \`${FENCE_LANG}\` block.`,
+    '',
+    '## Interactive concept flowcharts',
+    '',
+    `When explaining a multi-step process, system architecture, algorithm pipeline, or concept relationship where a visual flow is clearly easier to follow than plain text, render it as a single \`${FLOW_FENCE_LANG}\` fenced code block. Users can click any node to inspect its explanation and step through the diagram one stage at a time.`,
+    '',
+    `Use \`${FENCE_LANG}\` for numeric data comparisons and \`${FLOW_FENCE_LANG}\` for conceptual processes or architectures.`,
+    '',
+    '### Flow format',
+    '',
+    'The block body is exactly one JSON object, with no comments and no markdown around it.',
+    '',
+    `- \`nodes\` (required): 2 to ${FLOW_SPEC_LIMITS.maxNodes} items, each \`{ "id": string, "label": string, "summary"?: string, "detail"?: string, "kind"?: ${flowKinds} }\`. Keep \`label\` short and put richer explanations in \`detail\`.`,
+    `- \`edges\` (optional): up to ${FLOW_SPEC_LIMITS.maxEdges} items, each \`{ "from": string, "to": string, "label"?: string }\` referencing valid node \`id\`s.`,
+    `- \`steps\` (optional): up to ${FLOW_SPEC_LIMITS.maxSteps} walkthrough stages, each \`{ "title": string, "description": string, "nodes": string[] }\`, to guide step-by-step highlighting.`,
+    `- \`direction\` (optional): ${flowDirections}. Omit to auto-select based on node count.`,
+    '- `title`, `subtitle` (optional): short headings in the language the user is writing in.',
+    '',
+    '### Flow example',
+    '',
+    fence(FLOW_FENCE_LANG, flowExample),
   ].join('\n');
 }
 

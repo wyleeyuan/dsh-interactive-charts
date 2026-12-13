@@ -22,6 +22,30 @@
   - ...
 ```
 
+## [Step 7.5] 声明式交互概念流程图（`flow` / `interactive-flow`）
+- **日期**：2026-12-13
+- **成员**：`wyleeyuan@gmail.com`
+- **提交**：`feat(schema,client,host): add interactive concept flowchart (flow fence)`（已推送至 `origin/main`）
+- **如何完成（实现思路与关键决策）**：
+  - **协议与校验层（`src/schema/flow.ts`）**：定义 `FlowSpec`（`title`、`subtitle`、`direction: 'LR' | 'TB'`、`nodes`、`edges`、可选 `steps`），严格白名单清洗并过滤非法连线、重复节点与自环；提供 `buildFlowWalkthrough(spec)`，即便模型未显式给 `steps`，也会按节点顺序自动生成分步讲解序列。
+  - **零依赖拓扑分层排版与离屏 SVG（`src/schema/flowLayout.ts`）**：实现基于 Kahn 拓扑排序与轻量重心法的分层排版引擎，自动识别环路回边（`isBackEdge`）并沿外侧虚线弧绕行；支持 `LR`（横向）与 `TB`（纵向）即时重排；内置 `renderFlowToSvgString` 直接生成独立矢量 SVG，复用于浏览器导出与 Node 无 DOM 单测。
+  - **前端交互画布与卡片（`src/client/FlowView.tsx`、`src/client/FlowFenceCard.tsx`、`src/client/exportFlow.ts`、`src/client/index.tsx`）**：
+    - 注册 `flow` 与 `interactive-flow` 两个围栏；流式阶段展示流程图骨架屏，解析失败无损降级回 `children`；
+    - 支持**点击任意节点查看概念详解与流向**、点击**「逐步讲解」进入分步模式（上一步 / 下一步 / 总览，自动高亮当前步骤节点与连线并淡化其余部分）**、顶部工具栏支持**横向/纵向切换、源码视图、全屏弹窗复用与 PNG/SVG 导出**，深浅色自动跟随 `useChartTheme()`。
+  - **宿主提示词引导（`src/host/prompt.ts`）**：在原有唯一系统提示词分段（`plugin:dsh-interactive-charts:guidance`、`interpolate: false`、零 `{{`）内追加 `Interactive concept flowcharts` 章节与合法单行 JSON 示例 `FLOW_EXAMPLE`，明确告知模型「比数值用 `chart`，讲流程/架构/原理用 `flow`」。
+- **涉及文件**：
+  - `src/schema/flow.ts`（新增）、`src/schema/flowLayout.ts`（新增）、`src/schema/index.ts`
+  - `src/client/FlowView.tsx`（新增）、`src/client/FlowFenceCard.tsx`（新增）、`src/client/exportFlow.ts`（新增）、`src/client/index.tsx`
+  - `src/host/prompt.ts`
+  - `tests/step7_5-flow.test.mjs`（新增，5 条）、`tests/step1-poc.test.mjs`
+  - `docs/PROGRESS.md`、`docs/DEV_LOG.md`
+- **验证方式与结果**：
+  - `npm run typecheck` → 通过（`tsc --noEmit` 退出 0）
+  - `npm run build` → 通过（`dist/host/index.js`、`dist/schema/index.js`、`dist/client/client.js`）
+  - `npm test` → **61/61 通过**（原有 56 条全绿无回归 + 新增 5 条覆盖 `FlowSpec` 清洗与环路回边、LR/TB 排版与双主题离屏 SVG、前端节点点击/分步讲解/方向切换/源码/全屏以及宿主 `flow` 示例端到端校验）
+- **交接提醒（给 `whiplash2026@gmail.com` 接手 Step 8）**：
+  - Step 8 端到端回归集建议同时覆盖 2–3 个概念讲解类 Prompt（如“画图讲解 Transformer 注意力机制 / HTTP 缓存流程”），验证模型在未提及 `flow` 时能否稳定触发交互流程图并支持点击节点与逐步讲解。
+
 ## [Step 7] Markdown 表格一键转交互图表与 Web / Desktop 明暗主题对齐
 - **日期**：2026-12-13
 - **成员**：`wyleeyuan@gmail.com`
