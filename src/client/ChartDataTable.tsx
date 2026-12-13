@@ -1,50 +1,71 @@
 import type { CSSProperties } from 'react';
-import type { ChartSpec } from '../schema/index.js';
+import type { ChartSpec, ChartTheme } from '../schema/index.js';
 
 export interface ChartDataTableProps {
   spec: ChartSpec;
+  theme?: ChartTheme;
 }
 
-const tableWrapperStyle: CSSProperties = {
-  overflowX: 'auto',
-  maxHeight: '320px',
-  overflowY: 'auto',
-  border: '1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.2))',
-  borderRadius: '8px',
-};
+function getTablePalette(theme: ChartTheme) {
+  return theme === 'dark'
+    ? {
+        border: 'var(--dsw-alias-border-l3, rgba(241, 245, 249, 0.16))',
+        rowBorder: 'var(--dsw-alias-border-l2, rgba(241, 245, 249, 0.09))',
+        headerBg: 'var(--dsw-alias-bg-subtle, rgba(241, 245, 249, 0.07))',
+        stripeBg: 'rgba(241, 245, 249, 0.03)',
+        text: 'var(--dsw-alias-text-primary, #F3F4F6)',
+      }
+    : {
+        border: 'var(--dsw-alias-border-l3, rgba(15, 23, 42, 0.14))',
+        rowBorder: 'var(--dsw-alias-border-l2, rgba(15, 23, 42, 0.08))',
+        headerBg: 'var(--dsw-alias-bg-subtle, rgba(15, 23, 42, 0.04))',
+        stripeBg: 'rgba(15, 23, 42, 0.02)',
+        text: 'var(--dsw-alias-text-primary, #111827)',
+      };
+}
 
-const tableStyle: CSSProperties = {
-  width: '100%',
-  borderCollapse: 'collapse',
-  fontSize: '12px',
-  lineHeight: 1.5,
-};
-
-const headerCellStyle: CSSProperties = {
-  padding: '8px 12px',
-  textAlign: 'left',
-  fontWeight: 600,
-  borderBottom: '1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.25))',
-  background: 'var(--dsw-alias-bg-subtle, rgba(128, 128, 128, 0.08))',
-  whiteSpace: 'nowrap',
-};
-
-const cellStyle: CSSProperties = {
-  padding: '7px 12px',
-  borderBottom: '1px solid var(--dsw-alias-border-l2, rgba(128, 128, 128, 0.12))',
-  whiteSpace: 'nowrap',
-};
-
-const numericCellStyle: CSSProperties = {
-  ...cellStyle,
-  textAlign: 'right',
-  fontVariantNumeric: 'tabular-nums',
-};
-
-export function ChartDataTable({ spec }: ChartDataTableProps) {
+export function ChartDataTable({ spec, theme = 'light' }: ChartDataTableProps) {
   const rowCount = spec.series.reduce((max, s) => Math.max(max, s.data.length), 0);
   const categories = spec.xAxis ?? [];
   const unitSuffix = spec.unit ? ` (${spec.unit})` : '';
+  const palette = getTablePalette(theme);
+
+  const tableWrapperStyle: CSSProperties = {
+    overflowX: 'auto',
+    maxHeight: '320px',
+    overflowY: 'auto',
+    border: `1px solid ${palette.border}`,
+    borderRadius: '8px',
+    color: palette.text,
+  };
+
+  const tableStyle: CSSProperties = {
+    width: '100%',
+    borderCollapse: 'collapse',
+    fontSize: '12px',
+    lineHeight: 1.5,
+  };
+
+  const headerCellStyle: CSSProperties = {
+    padding: '8px 12px',
+    textAlign: 'left',
+    fontWeight: 600,
+    borderBottom: `1px solid ${palette.border}`,
+    background: palette.headerBg,
+    whiteSpace: 'nowrap',
+  };
+
+  const cellStyle: CSSProperties = {
+    padding: '7px 12px',
+    borderBottom: `1px solid ${palette.rowBorder}`,
+    whiteSpace: 'nowrap',
+  };
+
+  const numericCellStyle: CSSProperties = {
+    ...cellStyle,
+    textAlign: 'right',
+    fontVariantNumeric: 'tabular-nums',
+  };
 
   return (
     <div data-dsh-interactive-charts="data-table" style={tableWrapperStyle}>
@@ -62,8 +83,10 @@ export function ChartDataTable({ spec }: ChartDataTableProps) {
         <tbody>
           {Array.from({ length: rowCount }, (_, rowIdx) => {
             const label = categories[rowIdx] ?? `#${rowIdx + 1}`;
+            const rowStyle: CSSProperties | undefined =
+              rowIdx % 2 === 1 ? { background: palette.stripeBg } : undefined;
             return (
-              <tr key={rowIdx}>
+              <tr key={rowIdx} style={rowStyle}>
                 <td style={cellStyle}>{label}</td>
                 {spec.series.map((s, seriesIdx) => {
                   const value = s.data[rowIdx];

@@ -1,7 +1,9 @@
 import { useEffect, type CSSProperties, type ReactNode } from 'react';
+import type { ChartTheme } from '../schema/index.js';
 
 export interface ChartFullscreenModalProps {
   open: boolean;
+  theme?: ChartTheme;
   title?: string;
   subtitle?: string;
   toolbar: ReactNode;
@@ -21,19 +23,6 @@ const backdropStyle: CSSProperties = {
   padding: '24px',
 };
 
-const dialogStyle: CSSProperties = {
-  width: 'min(1040px, 94vw)',
-  maxHeight: '90vh',
-  display: 'flex',
-  flexDirection: 'column',
-  borderRadius: '14px',
-  border: '1px solid var(--dsw-alias-border-l3, rgba(128, 128, 128, 0.3))',
-  background: 'var(--dsw-alias-bg-elevated, var(--dsw-alias-bg-primary, #ffffff))',
-  color: 'inherit',
-  padding: '20px',
-  boxShadow: '0 20px 50px rgba(0, 0, 0, 0.28)',
-};
-
 const headerStyle: CSSProperties = {
   display: 'flex',
   alignItems: 'center',
@@ -45,6 +34,7 @@ const headerStyle: CSSProperties = {
 
 export function ChartFullscreenModal({
   open,
+  theme = 'light',
   title,
   subtitle,
   toolbar,
@@ -64,9 +54,30 @@ export function ChartFullscreenModal({
 
   if (!open) return null;
 
+  const isDark = theme === 'dark';
+  const dialogStyle: CSSProperties = {
+    width: 'min(1040px, 94vw)',
+    maxHeight: '90vh',
+    display: 'flex',
+    flexDirection: 'column',
+    borderRadius: '14px',
+    border: isDark
+      ? '1px solid var(--dsw-alias-border-l3, rgba(241, 245, 249, 0.16))'
+      : '1px solid var(--dsw-alias-border-l3, rgba(15, 23, 42, 0.14))',
+    background: isDark
+      ? 'var(--dsw-alias-bg-elevated, var(--dsw-alias-bg-primary, #111827))'
+      : 'var(--dsw-alias-bg-elevated, var(--dsw-alias-bg-primary, #FFFFFF))',
+    color: isDark
+      ? 'var(--dsw-alias-text-primary, #F3F4F6)'
+      : 'var(--dsw-alias-text-primary, #111827)',
+    padding: '20px',
+    boxShadow: isDark ? '0 24px 56px rgba(0, 0, 0, 0.55)' : '0 20px 50px rgba(15, 23, 42, 0.22)',
+  };
+
   return (
     <div
       data-dsh-interactive-charts="fullscreen-modal"
+      data-theme={theme}
       role="dialog"
       aria-modal="true"
       aria-label={title || 'Interactive Chart Fullscreen'}

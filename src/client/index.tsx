@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react';
 import { ChartFenceCard, type FenceLayerProps } from './ChartFenceCard.js';
+import { attachMarkdownTableEnhancer } from './tableEnhancer.js';
 import { configureChartTheme, type ThemeService } from './useChartTheme.js';
 
 export const FENCE_SLOT_NAME = 'conversation.chat.markdown.fence';
@@ -46,4 +47,6 @@ export function apply(ctx: ClientPluginContext): void {
       )
     );
   }
+
+  attachMarkdownTableEnhancer();
 }

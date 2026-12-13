@@ -15,8 +15,8 @@
 
 | 成员（Git 邮箱） | 当前已完成 | 正在进行 | 下一步计划 | 阻塞项 |
 | --- | --- | --- | --- | --- |
-| `wyleeyuan@gmail.com` | Step 1、Step 3、Step 5（顶部交互工具栏、数据表/源码切换、全屏预览、PNG/SVG 导出与宿主主题服务订阅）已完成并推送至 `main`，44/44 测试通过 | 等待 Step 6 合入 | Step 7：Markdown 表格一键转交互图表及明暗主题细节对齐 | 无 |
-| `whiplash2026@gmail.com` | Step 2 已推送 `bbbfdfe`；Step 4 已推送 `626d5f4`，实机确认插件在 `rc.5` Desktop 真实会话中渲染出图；Step 6 宿主提示词已完成，实机确认模型在未被提及 `chart` 的情况下**自己**输出了 `chart` 围栏，50/50 测试通过 | 无 | Step 8（端到端回归） | 无 |
+| `wyleeyuan@gmail.com` | Step 1、Step 3、Step 5、Step 7（Markdown 表格一键转交互图表 + Web/Desktop 明暗主题细节对齐）已完成并推送至 `main`，56/56 测试通过 | 等待 Step 8 合入 | Step 9：Web/Desktop 实机安装验证、录制演示与复现文档 | 无 |
+| `whiplash2026@gmail.com` | Step 2 已推送 `bbbfdfe`；Step 4 已推送 `626d5f4`；Step 6 已推送 `07e5687`，实机确认模型在未被提及 `chart` 的情况下**自己**输出了 `chart` 围栏 | 无 | Step 8（演示 Prompt 集与端到端回归） | 无 |
 
 ## 三、5 阶段 10 步开发路线图
 
@@ -35,7 +35,7 @@
   - 已在真实会话中确认一次：用户未提及 `chart`，模型自己输出了 `chart` 围栏并渲染出图。**触发的稳定性尚未验证**（不该出图时是否不出、数据不适合画图时是否改用表格），留给 Step 8 的端到端回归；详见 DEV_LOG `[Step 6]`
 
 ### 阶段 4：增强与联调
-- [ ] **Step 7**（`wyleeyuan@gmail.com`）：Markdown 表格一键转交互图表（可选加分）及 Web / Desktop 明暗主题细节对齐
+- [x] **Step 7**（`wyleeyuan@gmail.com`）：Markdown 表格一键转交互图表（支持对话中普通 Markdown 表格一键展开交互图表 + `chart` 围栏内 Markdown 表格直接解析）及 Web / Desktop 明暗主题细节对齐
 - [ ] **Step 8**（`whiplash2026@gmail.com`）：整理演示 Prompt 集与端到端回归测试，联调流式出图并补齐边界修复
 
 ### 阶段 5：文档与交付

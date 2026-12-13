@@ -22,6 +22,36 @@
   - ...
 ```
 
+## [Step 7] Markdown 表格一键转交互图表与 Web / Desktop 明暗主题对齐
+- **日期**：2026-12-13
+- **成员**：`wyleeyuan@gmail.com`
+- **提交**：`feat(client,schema): add Markdown table-to-chart converter and align Web/Desktop themes`（已推送至 `origin/main`）
+- **如何完成（实现思路与关键决策）**：
+  - **纯 Schema 层表格解析（`src/schema/table.ts`，由 `src/schema/index.ts` 统一导出）**：
+    - 实现 `parseTableNumber`、`parseTableGridToChartSpec` 与 `parseMarkdownTableToChartSpec`，支持千分位逗号、货币符号（`¥`/`$`/`€`/`£`）与百分号数值解析，自动提取表头括号内的公共单位（如 `(M¥)`、`(%)`），自动过滤非数值备注列；对含缺失数值单元格（如 `—`）的整行跳过，避免沿用 Step 6 实测发现的“删点左移错位”问题。
+    - 内置默认图型推断：单系列非负占比/求和约 100% 推断为 `pie`；4 个及以上时间类目标签（`Q1`、`2026`、`周一`、`Jan` 等）推断为 `line`；其余默认 `bar`。最终统一经过 `sanitizeChartSpec` 白名单清洗，保持全部协议上限与安全不变量。
+  - **双入口 Markdown 表格转交互图表**：
+    1. **普通对话 Markdown 表格一键转换（`src/client/tableEnhancer.ts`，由 `src/client/index.tsx` 挂载）**：基于语义 `<table>` + `MutationObserver`（不依赖脆弱的宿主特定 CSS 类名，自动跳过 `[data-dsh-interactive-charts]` 内部数据表与纯文本表），为页面中任意数值型 Markdown 表格顶部挂载「转为交互图表」按钮；点击即在表格上方展开交互图表卡片（支持 `柱状 / 折线 / 面积 / 饼图` 切换、PNG/SVG 导出、`ResizeObserver` 自适应与实时主题联动），再次点击完整销毁实例并清理监听。
+    2. **围栏内 Markdown 表格兜底解析（`src/client/ChartFenceCard.tsx`）**：当 `chart` / `interactive-chart` 围栏 JSON 解析失败（`stage === 'json'`）时，自动尝试 `parseMarkdownTableToChartSpec(code)`，非表格非法文本仍无损回退 `children`。
+  - **Web / Desktop 明暗主题细节对齐**：
+    - 修复 `ChartFullscreenModal.tsx` 在深色模式下缺失 `--dsw-alias-bg-elevated` 时回退为 `#ffffff` 白底浅字不可读的问题，改为按 `theme` 显式区分 `#111827` / `#FFFFFF` 与文字/边框/阴影回退值。
+    - 升级 `src/client/useChartTheme.ts`：补充 `document.documentElement[data-ds-dark-theme]`、`dataset.theme === 'dark'` 与 `window.matchMedia('(prefers-color-scheme: dark)')` 兜底，并新增 `subscribeChartTheme`（同时订阅宿主 `theme/change` 事件与 `document.body` 属性 `MutationObserver`），确保 Web 与 Desktop 切换主题时卡片、全屏弹窗和表格转换面板同步更新。
+    - 对齐 `ChartFenceCard.tsx`、`ChartDataTable.tsx`（深浅色边框与斑马纹对比度）及 `styles.ts`（作用域内按钮 `:hover` / `:focus-visible` 交互态），继续保持围栏根元素无 `margin`。
+- **涉及文件**：
+  - `src/schema/table.ts`（新增）、`src/schema/index.ts`
+  - `src/client/tableEnhancer.ts`（新增）、`src/client/index.tsx`、`src/client/ChartFenceCard.tsx`、`src/client/ChartDataTable.tsx`、`src/client/ChartFullscreenModal.tsx`、`src/client/useChartTheme.ts`、`src/client/styles.ts`
+  - `tests/step7-table-and-theme.test.mjs`（新增，6 条）
+  - `docs/PROGRESS.md`、`docs/DEV_LOG.md`
+- **验证方式与结果**：
+  - `npm run build` → 通过（`dist/host/index.js`、`dist/schema/index.js`、`dist/client/client.js`）
+  - `npm run typecheck` → 通过（`tsc --noEmit` 退出 0）
+  - `npm test` → **56/56 通过**（Step 1~6 原有 50 条全绿无回归 + Step 7 新增 6 条：数值解析、GFM 表格转折线并真实 ECharts SSR 渲染、占比饼图与转义管道符/缺失行保护、围栏内表格解析、深浅色弹窗与 `matchMedia` 回退、DOM `tableEnhancer` 自动增强与跳过内部/纯文本表）
+- **AI 建议检查与修正**（如使用 AI 辅助）：
+  - **发现并修复深色全屏弹窗白底隐患**：复查 `ChartFullscreenModal.tsx` 时发现其背景回退值硬编码 `#ffffff`，在未暴露 `--dsw-alias-bg-elevated` 的 Web 宿主深色模式下会出现白底白字；已按 `theme` 显式对齐深浅色表面与文字回退值并补充单测锁定。
+  - **表格缺失值行对齐策略**：结合 Step 6 实测结论（`sanitizeChartSpec` 过滤 `null`/非数值会导致后续点左移错位），在 `parseTableGridToChartSpec` 中改为“整行所有数值列均有效才纳入”，保证类目与数值 100% 对齐。
+- **交接提醒（给下一位 `whiplash2026@gmail.com` 接手 Step 8）**：
+  - Step 8 端到端回归时可顺带在实机覆盖两项 Step 7 新能力：(1) 模型输出普通 Markdown 数值表格时，表格上方是否出现「转为交互图表」按钮并可展开/切图型/导出；(2) Web 与 Desktop 切换明暗主题时，卡片、数据表与全屏弹窗的对比度与背景是否同步跟随。
+
 ## [Step 6] 宿主插件：向系统提示词注入 `chart` 使用说明
 - **日期**：2026-12-12
 - **成员**：`whiplash2026@gmail.com`

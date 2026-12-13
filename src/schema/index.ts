@@ -60,3 +60,9 @@ export {
   type CompileChartOptions,
   type CompiledEChartsOption,
 } from './compile.js';
+export {
+  parseMarkdownTableToChartSpec,
+  parseTableGridToChartSpec,
+  parseTableNumber,
+  type MarkdownTableParseOptions,
+} from './table.js';
