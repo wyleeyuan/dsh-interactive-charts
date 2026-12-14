@@ -16,7 +16,7 @@ import { BarChart, LineChart, PieChart } from 'echarts/charts';
 import { GridComponent, LegendComponent, TitleComponent, TooltipComponent } from 'echarts/components';
 import { LegacyGridContainLabel } from 'echarts/features';
 import { SVGRenderer } from 'echarts/renderers';
-import { loadClientBundle, findByMarker, walk } from './helpers/client-bundle.mjs';
+import { loadClientBundle, findByMarker, findElement, walk, SLOT_NAME } from './helpers/client-bundle.mjs';
 
 const rootDir = resolve(import.meta.dirname, '..');
 const schema = await import(resolve(rootDir, 'dist/schema/index.js'));
@@ -199,12 +199,23 @@ test('flow: edges that reference an unknown node or loop to themselves are dropp
   assert.deepEqual(edgeList(spec), ['a->b', 'b->c']);
 });
 
-test('flow: a spec with no edges is accepted and lays every node out in a single layer', () => {
+test('flow: a spec with no edges is accepted and puts every node in the same layer', () => {
   const { ok, spec } = parseFlow({ nodes: [node('a', 'A'), node('b', 'B'), node('c', 'C'), node('d', 'D')] });
   assert.equal(ok, true);
   assert.deepEqual(spec.edges, []);
   const layout = layoutFlowSpec(spec);
+  // 没有连线就没有先后关系,所有节点落在同一层:横向布局(及不给 direction 时的自动选择)下上下叠放成一列,
+  // 纵向布局下左右排成一行。这里只断言默认的横向;两种方向在实机截图和 Node 里都核对过。
+  assert.equal(layout.direction, 'LR');
   assert.equal(new Set(layout.nodes.map((n) => n.layer)).size, 1, 'no edges means no ordering');
+  assert.equal(new Set(layout.nodes.map((n) => n.x)).size, 1, 'same layer in LR means the same column');
+  assert.equal(new Set(layout.nodes.map((n) => n.y)).size, layout.nodes.length, 'and one row each');
+
+  // 纵向布局:同一层变成同一行。
+  const vertical = layoutFlowSpec({ ...spec, direction: 'TB' });
+  assert.equal(new Set(vertical.nodes.map((n) => n.layer)).size, 1);
+  assert.equal(new Set(vertical.nodes.map((n) => n.y)).size, 1, 'same layer in TB means the same row');
+  assert.equal(new Set(vertical.nodes.map((n) => n.x)).size, vertical.nodes.length, 'and one column each');
 });
 
 test('flow: step edges are kept only in the exact "from->to" form', () => {
@@ -347,4 +358,97 @@ test('chart and flow use their own theme colours in dark mode', () => {
     assert.ok(flowLight.has(light) && !flowLight.has(dark), `light flow must paint ${kind} in ${light}`);
     assert.ok(flowDark.has(dark) && !flowDark.has(light), `dark flow must paint ${kind} in ${dark}`);
   }
+});
+
+test('each card registers one host theme-change listener and reads the new theme after a broadcast', async () => {
+  // 演示集 V2 原先写的是「已渲染的图不会自动变色」,那是 Step 4 时的旧行为;成员 A 在 Step 7 接入了主题订阅。
+  //
+  // 这条测试的效力边界:假 React 不会因为订阅回调而重渲染,所以「广播 → 重渲染」这一环这里验证不了,
+  // 只能在实机上确认(V2)。这里验证的是它两端的可测部分:
+  //   1. 卡片渲染时确实通过 ctx.on("theme/change") 注册了监听(把 ctx.on 拿掉,这条断言会失败);
+  //   2. 监听被调用后,传给视图的 theme 反映的是新的宿主快照。
+  // 注意第 2 点单独并不证明什么:假 useSyncExternalStore 每次渲染都重读快照,即使没有订阅也会得到新值。
+  const bundle = await loadClientBundle();
+  // 假 React 的 useSyncExternalStore 只取快照;这里让它也走订阅,ctx.on("theme/change") 才会真的被注册。
+  bundle.react.useSyncExternalStore = (subscribe, getSnapshot) => {
+    subscribe(() => {});
+    return getSnapshot();
+  };
+
+  let active = 'light';
+  const hostListeners = [];
+  const registrations = [];
+  bundle.exportsObj.apply({
+    slots: {
+      inject(slotName, factory) {
+        assert.equal(slotName, SLOT_NAME);
+        factory();
+      },
+      register(descriptor, component) {
+        registrations.push({ descriptor, component });
+        return () => {};
+      },
+    },
+    theme: { getTheme: () => ({ active: { colorScheme: active } }) },
+    on(event, listener) {
+      assert.equal(event, 'theme/change', 'the plugin must only subscribe to theme changes');
+      hostListeners.push(listener);
+      return () => {};
+    },
+  });
+  const card = (key) => registrations.find((r) => r.descriptor.key === key).component;
+  const render = (key, code) => card(key)({ lang: key, code, streaming: false, children: 'FALLBACK' });
+  const themePassedToView = (tree) =>
+    findElement(tree, (n) => n.props?.spec && n.props?.theme).props.theme;
+
+  assert.equal(themePassedToView(render('chart', VALID_CHART)), 'light');
+  assert.equal(themePassedToView(render('flow', VALID_FLOW)), 'light');
+  assert.equal(hostListeners.length, 2, 'each card must register one theme/change listener while mounted');
+
+  // 宿主切到深色:快照先变,再广播事件。
+  active = 'dark';
+  for (const listener of hostListeners) listener();
+  assert.equal(themePassedToView(render('chart', VALID_CHART)), 'dark');
+  assert.equal(themePassedToView(render('flow', VALID_FLOW)), 'dark');
+  assert.equal(render('chart', VALID_CHART).props['data-theme'], 'dark');
+  assert.equal(render('flow', VALID_FLOW).props['data-theme'], 'dark');
+});
+
+test('without a host theme service the cards fall back to the DOM dark-theme attribute', async () => {
+  // Web 端或宿主没暴露 theme 服务时:不订阅宿主事件,改为读 <body data-ds-dark-theme>。
+  // 沙箱里没有 MutationObserver,所以这里只验证「渲染时按 DOM 判定主题」;
+  // 「DOM 属性变化触发重渲染」那一环(产品用 body 上的 MutationObserver 兜底)同样只能在实机确认。
+  const load = async (dark) => {
+    const bundle = await loadClientBundle({
+      globals: {
+        document: {
+          documentElement: { style: {}, lang: 'en', dataset: {} },
+          body: { nodeType: 1, hasAttribute: (name) => dark && name === 'data-ds-dark-theme' },
+        },
+      },
+    });
+    const registrations = [];
+    const ctx = {
+      slots: {
+        inject(slotName, factory) {
+          assert.equal(slotName, SLOT_NAME);
+          factory();
+        },
+        register(descriptor, component) {
+          registrations.push({ descriptor, component });
+          return () => {};
+        },
+      },
+    };
+    bundle.exportsObj.apply(ctx); // 没有 theme,也没有 on
+    const card = (key) => registrations.find((r) => r.descriptor.key === key).component;
+    const render = (key) => card(key)({ lang: key, code: key === 'chart' ? VALID_CHART : VALID_FLOW, streaming: false, children: 'FALLBACK' });
+    return {
+      chart: render('chart').props['data-theme'],
+      flow: render('flow').props['data-theme'],
+    };
+  };
+
+  assert.deepEqual(await load(false), { chart: 'light', flow: 'light' });
+  assert.deepEqual(await load(true), { chart: 'dark', flow: 'dark' });
 });

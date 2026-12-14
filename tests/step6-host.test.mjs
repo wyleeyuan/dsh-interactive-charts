@@ -106,6 +106,11 @@ test('prompt text states the protocol using the schema constants', () => {
   // 用户要求的两条行为约束:图表文字跟随用户语言;不适合出图时用表格。
   assert.match(text, /language the user is writing in/);
   assert.match(text, /use a table instead/);
+  // 实机回归发现的问题(Step 8,演示 Prompt N3):只有三个数、用户只说「列一下」,模型仍然画了柱状图。
+  // 提示词必须写明数据点的门槛,并把「只要求列出」明确排除在外。
+  assert.match(text, /at least four data points in every series/);
+  assert.match(text, /listing is not a request for a chart/);
+  assert.match(text, /short list of up to three values/);
 });
 
 test('the example shown to the model is a valid chart that really renders', () => {

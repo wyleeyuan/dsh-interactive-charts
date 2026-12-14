@@ -16,7 +16,7 @@
 | 成员（Git 邮箱） | 当前已完成 | 正在进行 | 下一步计划 | 阻塞项 |
 | --- | --- | --- | --- | --- |
 | `wyleeyuan@gmail.com` | Step 1、Step 3、Step 5、Step 7、Step 7.5（声明式交互流程图 `flow`：协议校验、拓扑分层排版、点击节点详解、逐步高亮讲解、横/纵向切换、全屏/导出与宿主提示词引导）已完成并推送至 `main`，61/61 测试通过 | 等待 Step 8 合入 | Step 9：Web/Desktop 实机安装验证、录制演示与复现文档 | 无 |
-| `whiplash2026@gmail.com` | Step 2 已推送 `bbbfdfe`；Step 4 已推送 `626d5f4`；Step 6 已推送 `07e5687`，实机确认模型在未被提及 `chart` 的情况下**自己**输出了 `chart` 围栏；Step 8 的可自动化部分已完成（`flow` 边界实测、回归测试、演示 Prompt 集），76/76 测试通过 | Step 8 的实机回归 | 按 `docs/DEMO_PROMPTS.md` 在真实会话里逐条确认；完成后进入 Step 10 | 实机回归需要成员 B 在 Desktop 上手动执行，目前**一条都还没跑** |
+| `whiplash2026@gmail.com` | Step 2 已推送 `bbbfdfe`；Step 4 已推送 `626d5f4`；Step 6 已推送 `07e5687`，实机确认模型在未被提及 `chart` 的情况下**自己**输出了 `chart` 围栏；Step 8 的可自动化部分已推送 `5936a4f`（`flow` 边界实测、回归测试、演示 Prompt 集）；实机回归第一轮跑了两条，N3 不出图的用例失败，已收紧提示词（本地提交，待推送），78/78 测试通过 | Step 8 的实机回归（19 条里跑过 2 条） | 复测 N3 并确认 C1 / C2 / E1 这些**恰好四个点**的用例仍会出图；然后跑完其余 17 条；完成后进入 Step 10 | 无。实机回归需要成员 B 在 Desktop 上手动执行，每条新开会话 |
 
 ## 三、5 阶段 10 步开发路线图
 
@@ -38,7 +38,8 @@
 - [x] **Step 7**（`wyleeyuan@gmail.com`）：Markdown 表格一键转交互图表（支持对话中普通 Markdown 表格一键展开交互图表 + `chart` 围栏内 Markdown 表格直接解析）及 Web / Desktop 明暗主题细节对齐
 - [x] **Step 7.5**（`wyleeyuan@gmail.com`）：新增声明式交互概念流程图（`flow` / `interactive-flow` 围栏），支持零依赖拓扑分层排版、点击节点查看概念详解、「上一步 / 下一步」逐步高亮讲解、横/纵向切换、深浅色同步、全屏预览与 PNG/SVG 导出，并在宿主提示词补充双轨出图引导
 - [ ] **Step 8**（`whiplash2026@gmail.com`）：整理演示 Prompt 集与端到端回归测试（覆盖数据图表 `chart` 与交互流程图 `flow`），联调流式出图并补齐边界修复
-  - 已完成：`flow` 边界实测、可在 Node 里验证的回归（`tests/step8-regression.test.mjs`，15 条）、演示 Prompt 集（`docs/DEMO_PROMPTS.md`）。**实机回归一条都还没跑**，跑完后再勾选。详见 DEV_LOG `[Step 8]`
+  - 已完成：`flow` 边界实测、可在 Node 里验证的回归（`tests/step8-regression.test.mjs`，17 条）、演示 Prompt 集（`docs/DEMO_PROMPTS.md`）。
+  - 实机回归进行中：19 条里跑过 2 条。**N3 失败**——只有三个数、用户只要求「列一下」，模型仍画了柱状图；已给提示词加「每个系列至少四个数据点」和「只要求列出不等于要图」，**尚未复测**。E3 通过（原预期描述写错了，已更正）。其余 17 条未跑，跑完后再勾选。详见 DEV_LOG `[Step 8]`
 
 ### 阶段 5：文档与交付
 - [ ] **Step 9**（`wyleeyuan@gmail.com`）：完成 `dsh` Web 与 Desktop 实机安装验证、录制演示截图/录屏、补齐安装复现文档
