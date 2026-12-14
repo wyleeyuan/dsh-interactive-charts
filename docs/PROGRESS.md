@@ -15,8 +15,8 @@
 
 | 成员（Git 邮箱） | 当前已完成 | 正在进行 | 下一步计划 | 阻塞项 |
 | --- | --- | --- | --- | --- |
-| `wyleeyuan@gmail.com` | Step 1、Step 3、Step 5、Step 7、Step 7.5、**Step 9 已完成**——补充预编译 `dist/` 与 `prepare` 脚本实现 GitHub 仓库链接零构建安装，在 DeepSeek Harness Desktop `0.2.2-rc.5` 实机跑通双系列柱状图、HTTP 缓存交互流程图、市场份额饼图与 Markdown 表格一键转折线图并导出 4 份真实矢量 SVG 归档至 `docs/assets/`，补齐 `README.md` 安装复现与演示图 | 无 | 协助成员 B 完成 Step 10 最终发布检查与课程交付 | 无 |
-| `whiplash2026@gmail.com` | Step 2 已推送 `bbbfdfe`；Step 4 已推送 `626d5f4`；Step 6 已推送 `07e5687`；**Step 8 已完成**——`flow` 边界实测、回归测试（17 条）、演示 Prompt 集（19 条）已推送，实机回归 19 条全部通过（N3 首轮失败，收紧提示词后复测通过），78/78 测试通过 | Step 9 已完成，可推进 Step 10 | Step 10：架构说明、AI 协作审查记录、最终发布检查 | 无 |
+| `wyleeyuan@gmail.com` | Step 1、Step 3、Step 5、Step 7、Step 7.5、**Step 9 已完成**——补充预编译 `dist/` 与 `prepare` 脚本实现 GitHub 仓库链接零构建安装，在 DeepSeek Harness Desktop `0.2.2-rc.5` 实机跑通双系列柱状图、HTTP 缓存交互流程图、市场份额饼图与 Markdown 表格一键转折线图并导出 4 份真实矢量 SVG 归档至 `docs/assets/`，补齐 `README.md` 安装复现与演示图 | 无 | 路线图 10 步已全部完成。可协助处理 Step 10 列出的 4 个已知问题（见 DEV_LOG `[Step 10]`） | 无 |
+| `whiplash2026@gmail.com` | Step 2 `bbbfdfe`、Step 4 `626d5f4`、Step 6 `07e5687`、Step 8 已完成（实机回归 19 条全部通过）；**Step 10 已完成**——发布检查逐项实测、修复一个系列上限的缺陷、新增 `docs/ARCHITECTURE.md` 与 `docs/AI_REVIEW.md`，79/79 测试通过 | 无 | 路线图 10 步已全部完成。`flow` 轨道在 Step 9 改过提示词后未重跑实机回归，建议下次改动前先跑演示集的 F1–F3、E2、E3 | 无 |
 
 ## 三、5 阶段 10 步开发路线图
 
@@ -45,4 +45,10 @@
 ### 阶段 5：文档与交付
 - [x] **Step 9**（`wyleeyuan@gmail.com`）：完成 `dsh` Web 与 Desktop 实机安装验证、录制演示截图/录屏、补齐安装复现文档
   - 已支持直接填入 GitHub 仓库链接免构建安装（`package.json` `prepare` + 预编译 `dist/`），并在 Desktop `0.2.2-rc.5` 实机通过 GitHub URL 安装验证；4 项核心演示（双系列柱状图、HTTP 缓存交互流程图、市场份额饼图、Markdown 表格一键转折线图）均已实机生成并导出矢量 SVG 归档至 `docs/assets/`，同步更新 `README.md` 安装复现与效果展示。
-- [ ] **Step 10**（`whiplash2026@gmail.com`）：整理架构说明、AI 协作审查记录（对 AI 建议的检查与修正）与最终发布检查
+- [x] **Step 10**（`whiplash2026@gmail.com`）：整理架构说明、AI 协作审查记录（对 AI 建议的检查与修正）与最终发布检查
+  - 已完成：`docs/ARCHITECTURE.md`（三层结构、信任边界、宿主契约、构建安装、测试策略、已知局限）、`docs/AI_REVIEW.md`（从开发记录归纳出六种反复出现的模式）。
+  - **发布检查逐项实测**，不采信提交信息里的结论：`dist/` 与 `src/` 逐字节一致；成员 A 在 Step 9 对 `flow` 的两处修复在边界输入上成立；三条安装路径（GitHub 链接安装成功；克隆后 `npm install` 成功且产物一致；克隆后 `npm install --omit=dev` **失败**，为已知限制）；README 对宿主契约的说法与构建产物一致。
+  - **发现并修复一个缺陷**：`chart` 的系列数上限在清洗之前应用，前 24 个系列里的非法项会占掉名额，极端情况下整张图被拒绝而模型其实给了可画的数据。这是成员 B 本人在 Step 2 写的代码。修复后与修复前的构建逐项对比，对演示集涉及的全部输入零差异，所以 Step 8 的实机结论仍然成立。
+  - **4 个已知问题没有修**，列在 `docs/ARCHITECTURE.md` 第八节和 `README.md`。详见 DEV_LOG `[Step 10]`
+
+**路线图 10 步全部完成。**

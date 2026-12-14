@@ -101,7 +101,10 @@ export function sanitizeChartSpec(input: unknown): ChartSpec | null {
   if (!Array.isArray(input.series)) return null;
 
   const series: ChartSeries[] = [];
-  for (const item of input.series.slice(0, CHART_SPEC_LIMITS.maxSeries)) {
+  // 先清洗、再计数:非法系列不占名额。若先截断到上限,前半段的非法系列会把后面的合法系列挡在外面,
+  // 极端情况下(前 24 个全非法)整张图会被拒绝,而模型其实给了可画的数据。
+  for (const item of input.series) {
+    if (series.length >= CHART_SPEC_LIMITS.maxSeries) break;
     const sanitized = sanitizeSeries(item);
     if (sanitized !== null) series.push(sanitized);
   }

@@ -50,7 +50,8 @@ function sanitizeChartSpec(input) {
   if (!isChartType(input.type)) return null;
   if (!Array.isArray(input.series)) return null;
   const series = [];
-  for (const item of input.series.slice(0, CHART_SPEC_LIMITS.maxSeries)) {
+  for (const item of input.series) {
+    if (series.length >= CHART_SPEC_LIMITS.maxSeries) break;
     const sanitized = sanitizeSeries(item);
     if (sanitized !== null) series.push(sanitized);
   }

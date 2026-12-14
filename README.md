@@ -17,10 +17,12 @@ dsh-interactive-charts/
 │   ├── schema/   # ChartSpec / FlowSpec 协议、白名单清洗、表格解析、ECharts 编译与流程图排版
 │   ├── client/   # Web/Desktop 前端 Fence 槽位插件、交互卡片、表格增强与导出
 │   └── host/     # Node 侧系统提示词注入与宿主入口
-├── tests/        # 78 项自动化单测与回归测试（含真实 ECharts SSR 与客户端沙箱）
+├── tests/        # 79 项自动化单测与回归测试（含真实 ECharts SSR 与客户端沙箱）
 ├── docs/
 │   ├── PROGRESS.md      # 进度总览（成员分工、当前快照、开发路线图）
 │   ├── DEV_LOG.md       # 开发与交接记录（实现思路、实测数据与 AI 协作审查）
+│   ├── ARCHITECTURE.md  # 架构说明：三层结构、信任边界、构建安装、测试策略与已知局限
+│   ├── AI_REVIEW.md     # AI 协作审查记录：对 AI 建议的检查、推翻与归纳
 │   ├── DEMO_PROMPTS.md  # 19 条端到端回归与演示 Prompt 清单
 │   └── assets/          # DeepSeek Harness Desktop 实机导出效果展示（SVG）
 ├── dist/         # 预编译产物（支持通过 GitHub 仓库链接免构建直接安装）
@@ -84,3 +86,21 @@ DSH_BIN="/Applications/DeepSeek Harness.app/Contents/Resources/runtime/cli/bin/d
 ```
 
 > 每次修改源码后只需重新执行 `npm run build` 并重启 `dsh` 即可加载最新构建产物。
+>
+> **`dist/` 已纳入 Git 跟踪**（用户从 GitHub 链接安装时拿到的就是它）。所以改了 `src/` 下任何文件，提交前必须 `npm run build`。判断方法：构建之后 `git status` 应该是空的。
+
+## 已知局限
+
+以下各项都在 [架构说明](./docs/ARCHITECTURE.md) 里有详细描述，这里只列出会影响使用的那几条：
+
+- **`flow` 围栏里节点缺少 `id` 时会被静默丢弃**，连它的连线一起。缺少 `label` 则会回退用 `id`（不会丢）。
+- **`flow` 超过 20 个节点会被静默截断**，没有任何提示。
+- **`chart` 里 `data` 的非数值项、`xAxis` 里的非字符串项会被静默删除**，后面的数据会错位到前一个类目下。提示词里已经明确告诉模型不要这么写。
+- 克隆仓库后用 `npm install --omit=dev` 安装会失败（`prepare` 脚本找不到构建工具）。用普通的 `npm install`，或直接从 GitHub 链接安装。
+
+## 更多文档
+
+- [架构说明](./docs/ARCHITECTURE.md)：三层结构与数据流、信任边界、宿主契约、构建与安装、测试策略
+- [AI 协作审查记录](./docs/AI_REVIEW.md)：开发中对 AI 建议的检查与修正，归纳出的六种模式
+- [演示 Prompt 集](./docs/DEMO_PROMPTS.md)：19 条端到端回归清单，改动提示词或清洗规则后按它重跑
+- [开发与交接记录](./docs/DEV_LOG.md) · [进度总览](./docs/PROGRESS.md)

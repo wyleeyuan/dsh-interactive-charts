@@ -188,6 +188,48 @@ test('sanitizeChartSpec truncates over-limit series count, data points and strin
   assert.equal(titleSpec.title.length, CHART_SPEC_LIMITS.maxStringLength);
 });
 
+// 上限必须按「清洗后仍合法的系列」计数,而不是先截断再清洗。
+// Step 10 发布检查时发现:原来的写法先截到 24 个再清洗,前 24 个里的非法系列会占掉名额,
+// 后面的合法系列被挡在外面;前 24 个全非法时整张图被拒绝,而模型其实给了可画的数据。
+test('the series limit counts only valid series, so invalid ones do not push valid ones out', () => {
+  const invalid = () => ({ data: [1] }); // 缺 name,清洗后非法
+  const valid = (i) => ({ name: `S${i}`, data: [i] });
+
+  // 上限之内:非法的被剔除,合法的全部保留(修复前后一致,作为对照)。
+  const withinLimit = assertOk(
+    parseChartSpec(JSON.stringify({ type: 'bar', series: [invalid(), valid(1), invalid(), valid(2)] }))
+  );
+  assert.deepEqual(withinLimit.series.map((s) => s.name), ['S1', 'S2']);
+
+  // 超过上限但合法的不足上限:非法系列不占名额,10 个合法的都应保留。
+  const notFull = assertOk(
+    parseChartSpec(
+      JSON.stringify({ type: 'bar', series: [...Array(20).fill(invalid()), ...Array.from({ length: 10 }, (_, i) => valid(i))] })
+    )
+  );
+  assert.equal(notFull.series.length, 10, 'invalid series must not consume the quota');
+
+  // 极端情况:前 24 个全非法。修复前这里是 stage=shape 的拒绝,可画的 5 个系列被切掉。
+  const recovered = assertOk(
+    parseChartSpec(
+      JSON.stringify({ type: 'bar', series: [...Array(30).fill(invalid()), ...Array.from({ length: 5 }, (_, i) => valid(i))] })
+    )
+  );
+  assert.deepEqual(recovered.series.map((s) => s.name), ['S0', 'S1', 'S2', 'S3', 'S4']);
+
+  // 合法的确实超过上限时仍然截断,且保留的是前 24 个合法的。
+  const full = assertOk(
+    parseChartSpec(
+      JSON.stringify({ type: 'bar', series: [invalid(), ...Array.from({ length: 30 }, (_, i) => valid(i))] })
+    )
+  );
+  assert.equal(full.series.length, CHART_SPEC_LIMITS.maxSeries);
+  assert.deepEqual(full.series.slice(-1).map((s) => s.name), [`S${CHART_SPEC_LIMITS.maxSeries - 1}`]);
+
+  // 全部非法时依然整体拒绝,这条没有变。
+  assert.equal(parseChartSpec(JSON.stringify({ type: 'bar', series: [invalid(), invalid()] })).ok, false);
+});
+
 test('sanitizeChartSpec defends against prototype pollution keys', () => {
   // JSON.parse path: "__proto__" becomes a plain own property (no pollution possible),
   // but the sanitizer must still drop it from output.
