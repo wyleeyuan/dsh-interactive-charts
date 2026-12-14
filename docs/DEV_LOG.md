@@ -22,6 +22,29 @@
   - ...
 ```
 
+## [Step 9] GitHub 零构建安装、Desktop 实机验证与演示产物归档
+- **日期**：2026-12-14
+- **成员**：`wyleeyuan@gmail.com`
+- **提交**：`17f261f`（`flow` 清洗加固 + 预编译 `dist/` 支持 GitHub 链接安装）及本步文档与演示归档提交
+- **如何完成（实现思路与关键决策）**：
+  - **支持 GitHub 仓库链接免构建安装**：在 `package.json` 增加 `"prepare": "npm run build"`，并将 `.gitignore` 调整为跟踪预编译产物 `dist/host/index.js`、`dist/schema/index.js`、`dist/client/client.js`（继续忽略 `dist/**/*.map`），使 DeepSeek Harness Desktop 用户可直接填入 `https://github.com/wyleeyuan/dsh-interactive-charts` 一键安装而无需手动拉代码构建。
+  - **承接 Step 8 边界加固（`17f261f`）**：修复 `src/schema/flow.ts` 中节点缺 `label` 导致链路断裂的问题（自动回退使用 `id`），并让 `steps[].edges` 同时兼容 `"a->b"`、带空格 `"a -> b"` 及 `{ from, to }` 对象写法；同步更新 `src/host/prompt.ts`、`tests/step8-regression.test.mjs` 与 `docs/DEMO_PROMPTS.md`。
+  - **Desktop 实机安装与 4 项核心功能验证**：在 DeepSeek Harness Desktop `0.2.2-rc.5` 通过 GitHub 仓库 URL 完成安装，在同一会话内依次验证 4 条核心场景并通过插件内置工具栏一键导出矢量 SVG，归档至 `docs/assets/` 并嵌入 `README.md`：
+    1. 双系列柱状图（C2）：`docs/assets/demo-bar-revenue.svg`（`720×400`）
+    2. 交互概念流程图（F1，HTTP 缓存查找流程）：`docs/assets/demo-flow-http-cache.svg`（`2074×406`）
+    3. 环形占比图（C3，市场份额占比）：`docs/assets/demo-pie-market-share.svg`（`720×400`）
+    4. Markdown 表格一键转折线图（过去 6 个月接口 P95 响应时间）：`docs/assets/demo-table-to-chart-p95.svg`（`720×400`）
+- **涉及文件**：
+  - `docs/assets/demo-bar-revenue.svg`、`docs/assets/demo-flow-http-cache.svg`、`docs/assets/demo-pie-market-share.svg`、`docs/assets/demo-table-to-chart-p95.svg`（新增）
+  - `README.md`、`docs/PROGRESS.md`、`docs/DEV_LOG.md`
+  - （前置提交 `17f261f`）`package.json`、`.gitignore`、`dist/`、`src/schema/flow.ts`、`src/host/prompt.ts`、`tests/step8-regression.test.mjs`、`docs/DEMO_PROMPTS.md`
+- **验证方式与结果**：
+  - `npm run typecheck && npm run build && npm test` → **78/78 通过**（0 类型错误、0 构建告警）
+  - DeepSeek Harness Desktop `0.2.2-rc.5` 实机通过 GitHub URL 安装运行，4 项核心场景（`chart` 柱/饼、`flow` 交互流程图、Markdown 表格一键转折线图）均正常渲染并成功导出 SVG。
+- **交接提醒（给 `whiplash2026@gmail.com` 接手 Step 10）**：
+  - `dist/` 现已纳入 Git 跟踪以支持 GitHub 仓库链接免构建安装；后续若修改 `src/` 下任意代码，请务必执行 `npm run build` 一并更新 `dist/` 后再提交。
+  - Step 9 已全部收口，可直接基于最新 `main` 整理 Step 10（架构说明、AI 协作审查记录与最终发布检查）。
+
 ## [Step 8] 演示 Prompt 集与端到端回归（实机回归已完成：19 条全部通过，其中 N3 首轮失败、修复后复测通过）
 - **日期**：2026-12-14
 - **成员**：`whiplash2026@gmail.com`

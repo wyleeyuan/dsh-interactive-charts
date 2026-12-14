@@ -17,15 +17,33 @@ dsh-interactive-charts/
 │   ├── schema/   # ChartSpec / FlowSpec 协议、白名单清洗、表格解析、ECharts 编译与流程图排版
 │   ├── client/   # Web/Desktop 前端 Fence 槽位插件、交互卡片、表格增强与导出
 │   └── host/     # Node 侧系统提示词注入与宿主入口
-├── tests/        # 76 项自动化单测与回归测试（含真实 ECharts SSR 与客户端沙箱）
+├── tests/        # 78 项自动化单测与回归测试（含真实 ECharts SSR 与客户端沙箱）
 ├── docs/
 │   ├── PROGRESS.md      # 进度总览（成员分工、当前快照、开发路线图）
 │   ├── DEV_LOG.md       # 开发与交接记录（实现思路、实测数据与 AI 协作审查）
-│   └── DEMO_PROMPTS.md  # 19 条端到端回归与演示 Prompt 清单
+│   ├── DEMO_PROMPTS.md  # 19 条端到端回归与演示 Prompt 清单
+│   └── assets/          # DeepSeek Harness Desktop 实机导出效果展示（SVG）
+├── dist/         # 预编译产物（支持通过 GitHub 仓库链接免构建直接安装）
 ├── cordis.patch.yml
 ├── package.json
 └── tsconfig.json
 ```
+
+## 实机演示效果（DeepSeek Harness Desktop `0.2.2-rc.5`）
+
+以下 4 张矢量图均由插件在 DeepSeek Harness Desktop 真实对话中自动生成并通过内置工具栏一键导出为 SVG：
+
+### 1. 双系列柱状图（`chart` 围栏自动触发）
+![云服务 vs 企业版季度营收对比](./docs/assets/demo-bar-revenue.svg)
+
+### 2. 交互概念流程图（`flow` 围栏自动触发）
+![HTTP 缓存查找流程](./docs/assets/demo-flow-http-cache.svg)
+
+### 3. 环形占比图（`chart` 围栏自动触发）
+![市场份额占比](./docs/assets/demo-pie-market-share.svg)
+
+### 4. Markdown 表格一键转交互折线图（表格增强器）
+![过去 6 个月接口 P95 响应时间](./docs/assets/demo-table-to-chart-p95.svg)
 
 ## 构建与测试
 

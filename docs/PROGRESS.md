@@ -15,8 +15,8 @@
 
 | 成员（Git 邮箱） | 当前已完成 | 正在进行 | 下一步计划 | 阻塞项 |
 | --- | --- | --- | --- | --- |
-| `wyleeyuan@gmail.com` | Step 1、Step 3、Step 5、Step 7、Step 7.5（声明式交互流程图 `flow`：协议校验、拓扑分层排版、点击节点详解、逐步高亮讲解、横/纵向切换、全屏/导出与宿主提示词引导）已完成并推送至 `main`，61/61 测试通过 | Step 8 已合入，可以开始 Step 9 | Step 9：Web/Desktop 实机安装验证、录制演示与复现文档。演示可以直接用 `docs/DEMO_PROMPTS.md` 里的 Prompt | 无 |
-| `whiplash2026@gmail.com` | Step 2 已推送 `bbbfdfe`；Step 4 已推送 `626d5f4`；Step 6 已推送 `07e5687`；**Step 8 已完成**——`flow` 边界实测、回归测试（17 条）、演示 Prompt 集（19 条）已推送，实机回归 19 条全部通过（N3 首轮失败，收紧提示词后复测通过），78/78 测试通过 | 无 | Step 10：架构说明、AI 协作审查记录、最终发布检查 | 无 |
+| `wyleeyuan@gmail.com` | Step 1、Step 3、Step 5、Step 7、Step 7.5、**Step 9 已完成**——补充预编译 `dist/` 与 `prepare` 脚本实现 GitHub 仓库链接零构建安装，在 DeepSeek Harness Desktop `0.2.2-rc.5` 实机跑通双系列柱状图、HTTP 缓存交互流程图、市场份额饼图与 Markdown 表格一键转折线图并导出 4 份真实矢量 SVG 归档至 `docs/assets/`，补齐 `README.md` 安装复现与演示图 | 无 | 协助成员 B 完成 Step 10 最终发布检查与课程交付 | 无 |
+| `whiplash2026@gmail.com` | Step 2 已推送 `bbbfdfe`；Step 4 已推送 `626d5f4`；Step 6 已推送 `07e5687`；**Step 8 已完成**——`flow` 边界实测、回归测试（17 条）、演示 Prompt 集（19 条）已推送，实机回归 19 条全部通过（N3 首轮失败，收紧提示词后复测通过），78/78 测试通过 | Step 9 已完成，可推进 Step 10 | Step 10：架构说明、AI 协作审查记录、最终发布检查 | 无 |
 
 ## 三、5 阶段 10 步开发路线图
 
@@ -43,5 +43,6 @@
   - 局限：每条只跑过一次（N3 两次），最后一轮只有概括性确认、没有逐条截图。【模型】条目不代表换一种问法也稳定。详见 DEV_LOG `[Step 8]`
 
 ### 阶段 5：文档与交付
-- [ ] **Step 9**（`wyleeyuan@gmail.com`）：完成 `dsh` Web 与 Desktop 实机安装验证、录制演示截图/录屏、补齐安装复现文档
+- [x] **Step 9**（`wyleeyuan@gmail.com`）：完成 `dsh` Web 与 Desktop 实机安装验证、录制演示截图/录屏、补齐安装复现文档
+  - 已支持直接填入 GitHub 仓库链接免构建安装（`package.json` `prepare` + 预编译 `dist/`），并在 Desktop `0.2.2-rc.5` 实机通过 GitHub URL 安装验证；4 项核心演示（双系列柱状图、HTTP 缓存交互流程图、市场份额饼图、Markdown 表格一键转折线图）均已实机生成并导出矢量 SVG 归档至 `docs/assets/`，同步更新 `README.md` 安装复现与效果展示。
 - [ ] **Step 10**（`whiplash2026@gmail.com`）：整理架构说明、AI 协作审查记录（对 AI 建议的检查与修正）与最终发布检查

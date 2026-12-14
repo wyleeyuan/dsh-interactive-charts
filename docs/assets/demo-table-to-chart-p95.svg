@@ -1,0 +1,48 @@
+<svg width="720" height="400" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" version="1.1" baseProfile="full" viewBox="0 0 720 400">
+<rect width="720" height="400" x="0" y="0" fill="none"></rect>
+<path d="M45.6 362.5L700 362.5" fill="none" pointer-events="visible" stroke="#F3F4F6" stroke-dasharray="4,2" class="zr2-cls-12"></path>
+<path d="M45.6 305.5L700 305.5" fill="none" pointer-events="visible" stroke="#F3F4F6" stroke-dasharray="4,2" class="zr2-cls-12"></path>
+<path d="M45.6 249.5L700 249.5" fill="none" pointer-events="visible" stroke="#F3F4F6" stroke-dasharray="4,2" class="zr2-cls-12"></path>
+<path d="M45.6 193.5L700 193.5" fill="none" pointer-events="visible" stroke="#F3F4F6" stroke-dasharray="4,2" class="zr2-cls-12"></path>
+<path d="M45.6 136.5L700 136.5" fill="none" pointer-events="visible" stroke="#F3F4F6" stroke-dasharray="4,2" class="zr2-cls-12"></path>
+<path d="M45.6 80.5L700 80.5" fill="none" pointer-events="visible" stroke="#F3F4F6" stroke-dasharray="4,2" class="zr2-cls-12"></path>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:11px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;" y="-9.5" transform="translate(45.6 65)" fill="#6B7280">ms</text>
+<path d="M45.6 362.5L700 362.5" fill="none" pointer-events="visible" stroke="#E5E7EB" stroke-linecap="round" class="zr2-cls-12"></path>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;" transform="translate(37.6 362)" fill="#6B7280">0</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;" transform="translate(37.6 305.6)" fill="#6B7280">100</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;" transform="translate(37.6 249.2)" fill="#6B7280">200</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;" transform="translate(37.6 192.8)" fill="#6B7280">300</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;" transform="translate(37.6 136.4)" fill="#6B7280">400</text>
+<text dominant-baseline="central" text-anchor="end" style="font-size:12px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;" transform="translate(37.6 80)" fill="#6B7280">500</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;" y="6" transform="translate(45.6 372)" fill="#6B7280">1月</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;" y="6" transform="translate(176.48 372)" fill="#6B7280">2月</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;" y="6" transform="translate(307.36 372)" fill="#6B7280">3月</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;" y="6" transform="translate(438.24 372)" fill="#6B7280">4月</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;" y="6" transform="translate(569.12 372)" fill="#6B7280">5月</text>
+<text dominant-baseline="central" text-anchor="middle" style="font-size:12px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;" y="6" transform="translate(700 372)" fill="#6B7280">6月</text>
+<g clip-path="url(#zr2-c0)">
+<path d="M45.6 125.1C45.6 125.1 143.7 142.7 176.5 147.7C209.1 152.6 274.7 159.7 307.4 164.6C340.2 169.6 405.3 182.9 438.2 187.2C470.8 191.4 536.4 195.3 569.1 198.4C601.9 201.6 700 212.5 700 212.5" fill="none" pointer-events="visible" stroke="#2563EB" stroke-width="2.5" stroke-linejoin="bevel" class="zr2-cls-14"></path>
+</g>
+<path d="M-5 -5l213.7 0l0 25l-213.7 0Z" transform="translate(17 13)" fill="rgb(0,0,0)" fill-opacity="0" stroke="#3c3c41" stroke-width="0" class="zr2-cls-12"></path>
+<text dominant-baseline="central" text-anchor="start" style="font-size:15px;font-family:Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", sans-serif;font-weight:600;" xml:space="preserve" y="7.5" transform="translate(17 13)" fill="#111827">过去 6 个月接口 P95 响应时间</text>
+<defs >
+<clipPath id="zr2-c0">
+<path d="M44 78.8l658 0l0 284.5l-658 0Z" fill="#000" class="zr2-cls-13"></path>
+</clipPath>
+</defs>
+<style ><![CDATA[
+.zr2-cls-12:hover {
+pointer-events:none;
+}
+.zr2-cls-13:hover {
+cursor:pointer;
+fill:rgba(0,0,0,1);
+}
+.zr2-cls-14:hover {
+cursor:pointer;
+}
+
+]]>
+
+</style>
+</svg>
