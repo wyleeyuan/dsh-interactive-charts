@@ -171,14 +171,14 @@ test('a streaming block switches to the real card once the stream closes', async
 const parseFlow = (obj) => parseFlowSpec(JSON.stringify(obj));
 const edgeList = (spec) => spec.edges.map((e) => `${e.from}->${e.to}`);
 
-test('flow: a node without a label is dropped together with every edge touching it', () => {
+test('flow: a node without a label falls back to its id so the chain stays intact', () => {
   const { spec } = parseFlow({
     nodes: [node('a', 'Start', 'start'), { id: 'b', kind: 'process' }, node('c', 'End', 'end')],
     edges: [edge('a', 'b'), edge('b', 'c')],
   });
-  // 一条 a→b→c 的链退化成两个互不相连的节点,而校验是通过的。
-  assert.deepEqual(spec.nodes.map((n) => n.id), ['a', 'c']);
-  assert.deepEqual(edgeList(spec), []);
+  assert.deepEqual(spec.nodes.map((n) => n.id), ['a', 'b', 'c']);
+  assert.equal(spec.nodes[1].label, 'b');
+  assert.deepEqual(edgeList(spec), ['a->b', 'b->c']);
 });
 
 test('flow: a duplicate id keeps the first node and its label', () => {
@@ -218,18 +218,15 @@ test('flow: a spec with no edges is accepted and puts every node in the same lay
   assert.equal(new Set(vertical.nodes.map((n) => n.x)).size, vertical.nodes.length, 'and one column each');
 });
 
-test('flow: step edges are kept only in the exact "from->to" form', () => {
+test('flow: step edges normalize exact strings, spaced strings and {from, to} objects', () => {
   const base = { nodes: [node('a', 'A'), node('b', 'B')], edges: [edge('a', 'b')] };
 
-  // 对象数组是最自然的写法,但它会被静默丢掉。
   const asObjects = parseFlow({ ...base, steps: [{ title: 't', description: 'd', nodes: ['a'], edges: [{ from: 'a', to: 'b' }] }] });
-  assert.equal(asObjects.spec.steps[0].edges, undefined);
+  assert.deepEqual(asObjects.spec.steps[0].edges, ['a->b']);
 
-  // 带空格的字符串同样被丢掉。
   const withSpaces = parseFlow({ ...base, steps: [{ title: 't', description: 'd', nodes: ['a'], edges: ['a -> b'] }] });
-  assert.equal(withSpaces.spec.steps[0].edges, undefined);
+  assert.deepEqual(withSpaces.spec.steps[0].edges, ['a->b']);
 
-  // 只有精确的 "a->b" 保留。
   const exact = parseFlow({ ...base, steps: [{ title: 't', description: 'd', nodes: ['a'], edges: ['a->b'] }] });
   assert.deepEqual(exact.spec.steps[0].edges, ['a->b']);
 });

@@ -109,8 +109,9 @@ export function sanitizeFlowSpec(input: unknown): FlowSpec {
     if (!isPlainObject(rawNode)) continue;
 
     const id = cleanString(rawNode.id, 64);
-    const label = cleanString(rawNode.label);
-    if (!id || !label || seenIds.has(id)) continue;
+    if (!id || seenIds.has(id)) continue;
+    // 若模型漏写 label,用 id 兜底,避免连带丢弃该节点及其全部连线导致链路断裂。
+    const label = cleanString(rawNode.label) ?? id;
 
     seenIds.add(id);
     const rawKind = typeof rawNode.kind === 'string' ? rawNode.kind.trim().toLowerCase() : '';
@@ -178,10 +179,24 @@ export function sanitizeFlowSpec(input: unknown): FlowSpec {
       const step: FlowStep = { title, description, nodes: stepNodes };
       if (Array.isArray(rawStep.edges)) {
         const stepEdges: string[] = [];
-        for (const eid of rawStep.edges) {
-          const cleanedEdge = cleanString(eid, 140);
-          if (cleanedEdge && seenEdges.has(cleanedEdge)) {
-            stepEdges.push(cleanedEdge);
+        const seenStepEdges = new Set<string>();
+        for (const rawStepEdge of rawStep.edges) {
+          let normalized: string | undefined;
+          if (typeof rawStepEdge === 'string') {
+            const parts = rawStepEdge.split('->');
+            if (parts.length === 2) {
+              const from = cleanString(parts[0], 64);
+              const to = cleanString(parts[1], 64);
+              if (from && to) normalized = edgeKey(from, to);
+            }
+          } else if (isPlainObject(rawStepEdge)) {
+            const from = cleanString(rawStepEdge.from, 64);
+            const to = cleanString(rawStepEdge.to, 64);
+            if (from && to) normalized = edgeKey(from, to);
+          }
+          if (normalized && seenEdges.has(normalized) && !seenStepEdges.has(normalized)) {
+            seenStepEdges.add(normalized);
+            stepEdges.push(normalized);
           }
         }
         if (stepEdges.length > 0) step.edges = stepEdges;
