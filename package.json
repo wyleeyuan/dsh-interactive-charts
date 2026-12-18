@@ -1,8 +1,21 @@
 {
   "name": "dsh-interactive-charts",
   "version": "0.1.0",
-  "private": true,
-  "description": "GPT-style interactive chart rendering plugin for DeepSeek Harness (dsh) Web & Desktop.",
+  "description": "Interactive chart and concept flowchart plugin for DeepSeek Harness (dsh) Web & Desktop.",
+  "license": "MIT",
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "charts",
+    "flowchart",
+    "echarts",
+    "visualization"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wyleeyuan/dsh-interactive-charts"
+  },
+  "homepage": "https://github.com/wyleeyuan/dsh-interactive-charts",
   "type": "module",
   "main": "./dist/host/index.js",
   "types": "./dist/host/index.d.ts",
@@ -37,7 +50,8 @@
   "files": [
     "dist",
     "cordis.patch.yml",
-    "README.md"
+    "README.md",
+    "LICENSE"
   ],
   "scripts": {
     "build": "node scripts/build.mjs",
